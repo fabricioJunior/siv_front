@@ -2,7 +2,7 @@ name: autenticacao
 description: "A new Flutter package project."
 version: 0.0.1
 publish_to: none
-isar_version: &isar_version 3.3.2
+isar_version: &isar_version 3.4.1
 
 homepage:
 

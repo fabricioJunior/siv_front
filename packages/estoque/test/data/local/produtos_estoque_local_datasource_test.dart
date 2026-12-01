@@ -25,7 +25,7 @@ void main() {
       final pubCacheDir = Platform.environment['PUB_CACHE'] ??
           '${Platform.environment['HOME']}/.pub-cache';
       final libPath = '$pubCacheDir/hosted/pub.dev/'
-          'isar_community_flutter_libs-3.3.2/macos/libisar.dylib';
+          'isar_community_flutter_libs-3.4.1/macos/libisar.dylib';
       await Isar.initializeIsarCore(
         libraries: {Abi.macosArm64: libPath, Abi.macosX64: libPath},
       );

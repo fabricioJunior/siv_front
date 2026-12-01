@@ -27,6 +27,7 @@ Map<String, dynamic> _$ReferenciaMidiaDtoToJson(ReferenciaMidiaDto instance) =>
       'isDefault': instance.isDefault,
       'isPublic': instance.isPublic,
       'referenciaId': instance.referenciaId,
+      'urlMiniatura': instance.urlMiniatura,
       'description': instance.descricao,
       'cor': instance.cor,
       'tamanho': instance.tamanho,

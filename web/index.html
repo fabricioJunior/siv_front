@@ -17,6 +17,7 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#1D2D3D">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="SIV Front: sistema de gestão para lojas de varejo, com venda no balcão (PDV), caixa, estoque, produtos, relatórios e financeiro.">
@@ -33,7 +34,28 @@
   <title>SIV</title>
   <link rel="manifest" href="manifest.json">
 </head>
-<body style="margin:0;background:#1D2D3D">
+<body style="margin:0;background:#1D2D3D;overflow:hidden;overscroll-behavior:none">
   <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // iOS Safari: ao abrir/fechar teclado (modal de seletor) o navegador rola e
+    // dá zoom na página e não volta. Reposiciona ao fechar o teclado.
+    (function () {
+      var vv = window.visualViewport;
+      if (!vv) return;
+      var reset = function () {
+        if (vv.scale !== 1) {
+          // reaplica o viewport: único jeito de o iOS desfazer o zoom
+          var m = document.querySelector('meta[name=viewport]');
+          var c = m.content;
+          m.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0';
+          setTimeout(function () { m.content = c; }, 50);
+        }
+        if (vv.offsetLeft !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
+      };
+      vv.addEventListener('resize', reset);
+      vv.addEventListener('scroll', reset);
+      document.addEventListener('focusout', function () { setTimeout(reset, 100); });
+    })();
+  </script>
 </body>
 </html>

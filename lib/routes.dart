@@ -44,6 +44,7 @@ import 'package:produtos/data/remote/dtos/tamanho_dto.dart';
 import 'package:produtos/presentation.dart';
 import 'package:produtos/use_cases.dart'
     show
+        BuscarReferencias,
         RecuperarReferencias;
 import 'package:sistema/pages.dart';
 import 'package:siv_front/presentation/pages/selecionar_terminal_page.dart';
@@ -890,8 +891,14 @@ Map<String, Widget Function(BuildContext)> routes = {
           onChanged: data.onChanged,
           titulo: 'Estampas (opcional)',
         ),
+        // Uma página de 50 no servidor (não baixa o cadastro inteiro a cada
+        // letra digitada).
         buscarReferenciasParecidas: (nome) async =>
-            (await sl<RecuperarReferencias>().call(nome: nome, inativo: false))
+            (await sl<BuscarReferencias>().call(
+              busca: nome.isEmpty ? null : nome,
+            ))
+                .items
+                .map((i) => i.referencia)
                 .where((r) => r.id != null)
                 .map((r) => ReferenciaParecida(id: r.id!, nome: r.nome))
                 .toList(),

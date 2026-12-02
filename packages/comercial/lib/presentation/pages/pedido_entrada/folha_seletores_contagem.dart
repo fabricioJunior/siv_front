@@ -200,24 +200,27 @@ class _FolhaReferenciaState extends State<_FolhaReferencia> {
         child: Text('Nenhuma referência encontrada.', style: textos.apoio),
       );
     }
-    return ListView(
+    // Lazy: só as linhas visíveis montam (e buscam foto).
+    final linhas = <Widget Function()>[
+      if (esp.isNotEmpty) ...[
+        () => _rotuloSecao('AGUARDANDO DO FORNECEDOR', context),
+        for (final e in esp)
+          () => _linha(
+                context,
+                ReferenciaParecida(id: e.id, nome: e.nome),
+                esperada: e,
+              ),
+      ],
+      if (outros.isNotEmpty) ...[
+        if (esp.isNotEmpty) () => _rotuloSecao('TODAS', context),
+        for (final r in outros) () => _linha(context, r),
+      ],
+    ];
+    return ListView.builder(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      children: [
-        if (esp.isNotEmpty) ...[
-          _rotuloSecao('AGUARDANDO DO FORNECEDOR', context),
-          for (final e in esp)
-            _linha(
-              context,
-              ReferenciaParecida(id: e.id, nome: e.nome),
-              esperada: e,
-            ),
-        ],
-        if (outros.isNotEmpty) ...[
-          if (esp.isNotEmpty) _rotuloSecao('TODAS', context),
-          for (final r in outros) _linha(context, r),
-        ],
-      ],
+      itemCount: linhas.length,
+      itemBuilder: (_, i) => linhas[i](),
     );
   }
 

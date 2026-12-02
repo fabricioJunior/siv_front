@@ -854,6 +854,14 @@ Map<String, Widget Function(BuildContext)> routes = {
     );
   },
   '/pedido_entrada': (context) {
+    // Recarregar a página (F5, Safari descartando a aba) mantém a URL mas
+    // perde os argumentos: sem pedidoId volta para a lista de contagens.
+    if (args(context)['pedidoId'] == null) {
+      return _rotaProtegida(
+        route: '/entrada_contagem',
+        child: const ContagensEmAndamentoPage(),
+      );
+    }
     return _rotaProtegida(
       route: '/pedido_entrada',
       child: PedidoEntradaPage(

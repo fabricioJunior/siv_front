@@ -1,5 +1,6 @@
 import 'package:core/bloc.dart';
 import 'package:core/injecoes.dart';
+import 'package:core/presentation/debouncer.dart';
 import 'package:core/seletores.dart';
 import 'package:flutter/material.dart';
 import 'package:produtos/models.dart';
@@ -16,8 +17,12 @@ class CorSeletor extends StatefulWidget implements ISeletor {
   final Function(List<SelectData>)? onChanged;
   final String titulo;
 
+  /// Campo fechado que abre a busca (tela cheia no celular).
+  final bool compacto;
+
   const CorSeletor({
     super.key,
+    this.compacto = false,
     this.modo = CorSeletorModo.unica,
     this.coresSelecionadasIniciais = const [],
     this.onCorChanged,
@@ -41,6 +46,10 @@ class CorSeletor extends StatefulWidget implements ISeletor {
 }
 
 class _CorSeletorState extends State<CorSeletor> {
+  final _debouncer = Debouncer(milliseconds: 300);
+  CoresState? _ultimo;
+  List<Cor>? _atuais;
+  String _busca = '';
   late final CoresBloc _coresBloc;
   Set<int>? _idsExternosSelecionados;
 
@@ -52,8 +61,20 @@ class _CorSeletorState extends State<CorSeletor> {
 
   @override
   void dispose() {
+    _debouncer.cancel();
     _coresBloc.close();
     super.dispose();
+  }
+
+  // A cada letra (parado por 300 ms) busca no servidor. Mantém a última lista
+  // visível enquanto a busca roda; senão o campo some e perde o foco.
+  void _onBuscaChanged(String texto) {
+    _busca = texto.trim();
+    _debouncer.run(() {
+      if (!mounted) return;
+      final b = _busca.isEmpty ? null : _busca;
+      _coresBloc.add(CoresIniciou(busca: b));
+    });
   }
 
   @override
@@ -64,10 +85,13 @@ class _CorSeletorState extends State<CorSeletor> {
       value: _coresBloc,
       child: BlocBuilder<CoresBloc, CoresState>(
         builder: (context, state) {
-          if (state is CoresCarregarEmProgresso ||
-              state is CoresDesativarEmProgresso) {
+          if (state is CoresCarregarSucesso) _ultimo = state;
+          final carregando = state is CoresCarregarEmProgresso ||
+              state is CoresDesativarEmProgresso;
+          if (carregando && _ultimo == null) {
             return const Center(child: CircularProgressIndicator.adaptive());
           }
+          final estado = carregando ? _ultimo! : state;
 
           if (state is CoresCarregarFalha || state is CoresDesativarFalha) {
             return _mensagem(
@@ -77,7 +101,7 @@ class _CorSeletorState extends State<CorSeletor> {
             );
           }
 
-          if (state.cores.isEmpty) {
+          if (estado.cores.isEmpty && _busca.isEmpty) {
             return _mensagem(
               context,
               'Nenhuma cor disponível para seleção.',
@@ -85,11 +109,12 @@ class _CorSeletorState extends State<CorSeletor> {
             );
           }
 
-          final coresAtivas = state.cores
+          final coresAtivas = estado.cores
               .where((cor) => !(cor.inativo ?? false))
               .toList();
 
-          return SeletorGenerico<Cor>(
+          final seletor = SeletorGenerico<Cor>(
+            onBuscaChanged: _onBuscaChanged,
             toSelectData: (item) {
               return SelectData(
                 id: item.id!,
@@ -103,7 +128,7 @@ class _CorSeletorState extends State<CorSeletor> {
             modo: widget.modo == CorSeletorModo.unica
                 ? SeletorGenericoModo.unica
                 : SeletorGenericoModo.multipla,
-            selecionadosIniciais: _idsExternosSelecionados != null
+            selecionadosIniciais: _atuais ?? ( _idsExternosSelecionados != null
                 ? coresAtivas
                       .where((c) => _idsExternosSelecionados!.contains(c.id))
                       .toList()
@@ -113,8 +138,9 @@ class _CorSeletorState extends State<CorSeletor> {
                           (corAtiva) => _mesmaCor(corAtiva, corInicial),
                         ),
                       )
-                      .toList(),
+                      .toList()),
             onChanged: (List<Cor> selecionados) {
+              _atuais = selecionados;
               widget.onCorChanged?.call(selecionados);
               widget.onChanged?.call(
                 selecionados
@@ -154,6 +180,9 @@ class _CorSeletorState extends State<CorSeletor> {
               }
             },
           );
+          return widget.compacto
+              ? SeletorGenericoCompacto<Cor>(seletor: seletor)
+              : seletor;
         },
       ),
     );

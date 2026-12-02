@@ -1,5 +1,6 @@
 import 'package:core/bloc.dart';
 import 'package:core/injecoes.dart';
+import 'package:core/presentation/debouncer.dart';
 import 'package:core/seletores.dart';
 import 'package:flutter/material.dart';
 import 'package:produtos/models.dart';
@@ -17,6 +18,9 @@ class ReferenciaSeletor extends StatefulWidget implements ISeletor {
   @override
   final Function(List<SelectData>)? onChanged;
   final String titulo;
+
+  /// Campo fechado que abre a busca (tela cheia no celular).
+  final bool compacto;
   // Controla se a opcao "Cadastrar referencia" aparece no seletor. So faz sentido em telas onde
   // criar uma referencia nova no meio do fluxo e util (ex: cadastro de produto); em telas de
   // FILTRO (historico de estoque, filtrar produtos por referencia) ou selecao pontual pra imprimir
@@ -25,6 +29,7 @@ class ReferenciaSeletor extends StatefulWidget implements ISeletor {
 
   const ReferenciaSeletor({
     super.key,
+    this.compacto = false,
     this.modo = ReferenciaSeletorModo.unica,
     this.referenciasSelecionadasIniciais = const [],
     this.idReferenciasSelecionadasIniciais = const [],
@@ -51,6 +56,10 @@ class ReferenciaSeletor extends StatefulWidget implements ISeletor {
 }
 
 class _ReferenciaSeletorState extends State<ReferenciaSeletor> {
+  final _debouncer = Debouncer(milliseconds: 300);
+  ReferenciasState? _ultimo;
+  List<Referencia>? _atuais;
+  String _busca = '';
   late final ReferenciasBloc _referenciasBloc;
   Set<int>? _idsExternosSelecionados;
 
@@ -69,8 +78,20 @@ class _ReferenciaSeletorState extends State<ReferenciaSeletor> {
 
   @override
   void dispose() {
+    _debouncer.cancel();
     _referenciasBloc.close();
     super.dispose();
+  }
+
+  // A cada letra (parado por 300 ms) busca no servidor. Mantém a última lista
+  // visível enquanto a busca roda; senão o campo some e perde o foco.
+  void _onBuscaChanged(String texto) {
+    _busca = texto.trim();
+    _debouncer.run(() {
+      if (!mounted) return;
+      final b = _busca.isEmpty ? null : _busca;
+      _referenciasBloc.add(ReferenciasIniciou(busca: b, inativo: false, idsReferenciasSelecionadasIniciais: widget.idReferenciasSelecionadasIniciais));
+    });
   }
 
   @override
@@ -81,9 +102,12 @@ class _ReferenciaSeletorState extends State<ReferenciaSeletor> {
       value: _referenciasBloc,
       child: BlocBuilder<ReferenciasBloc, ReferenciasState>(
         builder: (context, state) {
-          if (state is ReferenciasCarregarEmProgresso) {
+          if (state is ReferenciasCarregarSucesso) _ultimo = state;
+          final carregando = state is ReferenciasCarregarEmProgresso;
+          if (carregando && _ultimo == null) {
             return const Center(child: CircularProgressIndicator.adaptive());
           }
+          final estado = carregando ? _ultimo! : state;
 
           if (state is ReferenciasCarregarFalha) {
             return _mensagem(
@@ -93,7 +117,7 @@ class _ReferenciaSeletorState extends State<ReferenciaSeletor> {
             );
           }
 
-          if (state.referencias.isEmpty) {
+          if (estado.referencias.isEmpty && _busca.isEmpty) {
             return _mensagem(
               context,
               'Nenhuma referência disponível para seleção.',
@@ -101,27 +125,29 @@ class _ReferenciaSeletorState extends State<ReferenciaSeletor> {
             );
           }
 
-          return SeletorGenerico<Referencia>(
-            itens: state.referencias,
+          final seletor = SeletorGenerico<Referencia>(
+            onBuscaChanged: _onBuscaChanged,
+            itens: estado.referencias,
             itemLabel: (referencia) =>
                 '(${referencia.id ?? 'sem ID'}) ${referencia.nome} ',
             itemKey: (referencia) => referencia.id ?? referencia.nome,
             modo: widget.modo == ReferenciaSeletorModo.unica
                 ? SeletorGenericoModo.unica
                 : SeletorGenericoModo.multipla,
-            selecionadosIniciais: _idsExternosSelecionados != null
-                ? state.referencias
+            selecionadosIniciais: _atuais ?? ( _idsExternosSelecionados != null
+                ? estado.referencias
                       .where((r) => _idsExternosSelecionados!.contains(r.id))
                       .toList()
-                : state.referenciasSelecionadas
+                : estado.referenciasSelecionadas
                       .where(
-                        (referenciaInicial) => state.referencias.any(
+                        (referenciaInicial) => estado.referencias.any(
                           (referencia) =>
                               _mesmaReferencia(referencia, referenciaInicial),
                         ),
                       )
-                      .toList(),
+                      .toList()),
             onChanged: (selecionadas) {
+              _atuais = selecionadas;
               final dados = selecionadas
                   .where((item) => item.id != null)
                   .map(
@@ -179,6 +205,9 @@ class _ReferenciaSeletorState extends State<ReferenciaSeletor> {
                   }
                 : null,
           );
+          return widget.compacto
+              ? SeletorGenericoCompacto<Referencia>(seletor: seletor)
+              : seletor;
         },
       ),
     );

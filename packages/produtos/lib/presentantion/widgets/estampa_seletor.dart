@@ -1,5 +1,6 @@
 import 'package:core/bloc.dart';
 import 'package:core/injecoes.dart';
+import 'package:core/presentation/debouncer.dart';
 import 'package:flutter/material.dart';
 import 'package:produtos/models.dart';
 import 'package:produtos/presentation.dart';
@@ -17,8 +18,12 @@ class EstampaSeletor extends StatefulWidget implements ISeletor {
   final Function(List<SelectData>)? onChanged;
   final String titulo;
 
+  /// Campo fechado que abre a busca (tela cheia no celular).
+  final bool compacto;
+
   const EstampaSeletor({
     super.key,
+    this.compacto = false,
     this.modo = EstampaSeletorModo.unica,
     this.estampasSelecionadasIniciais = const [],
     this.onEstampasChanged,
@@ -42,6 +47,10 @@ class EstampaSeletor extends StatefulWidget implements ISeletor {
 }
 
 class _EstampaSeletorState extends State<EstampaSeletor> {
+  final _debouncer = Debouncer(milliseconds: 300);
+  EstampasState? _ultimo;
+  List<Estampa>? _atuais;
+  String _busca = '';
   late final EstampasBloc _estampasBloc;
   Set<int>? _idsExternosSelecionados;
 
@@ -53,8 +62,20 @@ class _EstampaSeletorState extends State<EstampaSeletor> {
 
   @override
   void dispose() {
+    _debouncer.cancel();
     _estampasBloc.close();
     super.dispose();
+  }
+
+  // A cada letra (parado por 300 ms) busca no servidor. Mantém a última lista
+  // visível enquanto a busca roda; senão o campo some e perde o foco.
+  void _onBuscaChanged(String texto) {
+    _busca = texto.trim();
+    _debouncer.run(() {
+      if (!mounted) return;
+      final b = _busca.isEmpty ? null : _busca;
+      _estampasBloc.add(EstampasIniciou(busca: b, inativo: false));
+    });
   }
 
   @override
@@ -65,10 +86,13 @@ class _EstampaSeletorState extends State<EstampaSeletor> {
       value: _estampasBloc,
       child: BlocBuilder<EstampasBloc, EstampasState>(
         builder: (context, state) {
-          if (state is EstampasCarregarEmProgresso ||
-              state is EstampasDesativarEmProgresso) {
+          if (state is EstampasCarregarSucesso) _ultimo = state;
+          final carregando = state is EstampasCarregarEmProgresso ||
+              state is EstampasDesativarEmProgresso;
+          if (carregando && _ultimo == null) {
             return const Center(child: CircularProgressIndicator.adaptive());
           }
+          final estado = carregando ? _ultimo! : state;
 
           if (state is EstampasCarregarFalha ||
               state is EstampasDesativarFalha) {
@@ -79,7 +103,7 @@ class _EstampaSeletorState extends State<EstampaSeletor> {
             );
           }
 
-          if (state.estampas.isEmpty) {
+          if (estado.estampas.isEmpty && _busca.isEmpty) {
             return _mensagem(
               context,
               'Nenhuma estampa disponível para seleção.',
@@ -87,18 +111,19 @@ class _EstampaSeletorState extends State<EstampaSeletor> {
             );
           }
 
-          final estampasAtivas = state.estampas
+          final estampasAtivas = estado.estampas
               .where((estampa) => !estampa.inativo)
               .toList();
 
-          return SeletorGenerico<Estampa>(
+          final seletor = SeletorGenerico<Estampa>(
+            onBuscaChanged: _onBuscaChanged,
             itens: estampasAtivas,
             itemLabel: (estampa) => estampa.nome,
             itemKey: (estampa) => estampa.id ?? estampa.nome,
             modo: widget.modo == EstampaSeletorModo.unica
                 ? SeletorGenericoModo.unica
                 : SeletorGenericoModo.multipla,
-            selecionadosIniciais: _idsExternosSelecionados != null
+            selecionadosIniciais: _atuais ?? ( _idsExternosSelecionados != null
                 ? estampasAtivas
                       .where((t) => _idsExternosSelecionados!.contains(t.id))
                       .toList()
@@ -109,8 +134,9 @@ class _EstampaSeletorState extends State<EstampaSeletor> {
                               _mesmaEstampa(estampaAtiva, estampaInicial),
                         ),
                       )
-                      .toList(),
+                      .toList()),
             onChanged: (dados) {
+              _atuais = dados;
               widget.onEstampasChanged?.call(dados);
               widget.onChanged?.call(
                 dados.map((t) {
@@ -155,6 +181,9 @@ class _EstampaSeletorState extends State<EstampaSeletor> {
               }
             },
           );
+          return widget.compacto
+              ? SeletorGenericoCompacto<Estampa>(seletor: seletor)
+              : seletor;
         },
       ),
     );

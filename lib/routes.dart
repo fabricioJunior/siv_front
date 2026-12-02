@@ -860,25 +860,33 @@ Map<String, Widget Function(BuildContext)> routes = {
         pedidoId: args(context)['pedidoId'],
         categoriaSeletor: (data) => CategoriaSeletor(
           modo: CategoriaSeletorModo.unica,
+          compacto: data.compacto,
           onChanged: data.onChanged,
         ),
         referenciaSeletor: (data) => ReferenciaSeletor(
           modo: ReferenciaSeletorModo.unica,
+          compacto: data.compacto,
           permitirCadastro: false,
           onChanged: data.onChanged,
         ),
         referenciaContagemSeletor: (data) => ReferenciaSeletor(
           modo: ReferenciaSeletorModo.unica,
+          compacto: data.compacto,
           onChanged: data.onChanged,
         ),
-        corSeletor: (data) =>
-            CorSeletor(modo: CorSeletorModo.multipla, onChanged: data.onChanged),
+        corSeletor: (data) => CorSeletor(
+          modo: CorSeletorModo.multipla,
+          compacto: data.compacto,
+          onChanged: data.onChanged,
+        ),
         tamanhoSeletor: (data) => TamanhoSeletor(
           modo: TamanhoSeletorModo.multipla,
+          compacto: data.compacto,
           onChanged: data.onChanged,
         ),
         estampaSeletor: (data) => EstampaSeletor(
           modo: EstampaSeletorModo.multipla,
+          compacto: data.compacto,
           onChanged: data.onChanged,
           titulo: 'Estampas (opcional)',
         ),

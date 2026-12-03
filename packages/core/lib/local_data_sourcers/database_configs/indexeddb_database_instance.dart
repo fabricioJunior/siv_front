@@ -22,8 +22,18 @@ class IndexedDbDatabaseInstance implements IIndexedDbDatabaseInstance {
   Future<Database>? _opening;
 
   @override
-  Future<Database> getDatabase() {
-    return _opening ??= _open();
+  Future<Database> getDatabase() async {
+    final db = await (_opening ??= _open());
+    // Safari fecha a conexão por baixo (memória/aba em segundo plano) sem
+    // avisar; `transaction` então lança InvalidStateError na hora. Sonda
+    // barata: se falhou, descarta o cache e reabre.
+    try {
+      db.transaction(_stores.first.storeName, idbModeReadOnly);
+      return db;
+    } catch (_) {
+      _opening = null;
+      return _opening = _open();
+    }
   }
 
   Future<Database> _open() async {

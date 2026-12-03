@@ -200,24 +200,27 @@ class _FolhaReferenciaState extends State<_FolhaReferencia> {
         child: Text('Nenhuma referência encontrada.', style: textos.apoio),
       );
     }
-    return ListView(
+    // Lazy: só as linhas visíveis montam (e buscam foto).
+    final linhas = <Widget Function()>[
+      if (esp.isNotEmpty) ...[
+        () => _rotuloSecao('AGUARDANDO DO FORNECEDOR', context),
+        for (final e in esp)
+          () => _linha(
+                context,
+                ReferenciaParecida(id: e.id, nome: e.nome),
+                esperada: e,
+              ),
+      ],
+      if (outros.isNotEmpty) ...[
+        if (esp.isNotEmpty) () => _rotuloSecao('TODAS', context),
+        for (final r in outros) () => _linha(context, r),
+      ],
+    ];
+    return ListView.builder(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      children: [
-        if (esp.isNotEmpty) ...[
-          _rotuloSecao('AGUARDANDO DO FORNECEDOR', context),
-          for (final e in esp)
-            _linha(
-              context,
-              ReferenciaParecida(id: e.id, nome: e.nome),
-              esperada: e,
-            ),
-        ],
-        if (outros.isNotEmpty) ...[
-          if (esp.isNotEmpty) _rotuloSecao('TODAS', context),
-          for (final r in outros) _linha(context, r),
-        ],
-      ],
+      itemCount: linhas.length,
+      itemBuilder: (_, i) => linhas[i](),
     );
   }
 
@@ -405,7 +408,7 @@ class _FolhaCoresState extends State<_FolhaCores> {
               _cabecalho(context, 'Cores', textos),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: _campoBusca(_busca, 'Buscar cor'),
+                child: _campoBusca(_busca, 'Buscar cor', () => setState(() {})),
               ),
               Expanded(
                 child: BlocBuilder<VariacoesProdutoBloc, VariacoesProdutoState>(
@@ -666,7 +669,7 @@ class _FolhaEstampaState extends State<_FolhaEstampa> {
               _cabecalho(context, 'Estampa', textos),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: _campoBusca(_busca, 'Buscar estampa'),
+                child: _campoBusca(_busca, 'Buscar estampa', () => setState(() {})),
               ),
               Expanded(
                 child: BlocBuilder<VariacoesProdutoBloc, VariacoesProdutoState>(
@@ -787,9 +790,14 @@ Widget _cabecalho(BuildContext context, String titulo, SivTextStyles textos) {
   );
 }
 
-Widget _campoBusca(TextEditingController controller, String hint) {
+Widget _campoBusca(
+  TextEditingController controller,
+  String hint,
+  VoidCallback aoDigitar,
+) {
   return TextField(
     controller: controller,
+    onChanged: (_) => aoDigitar(),
     decoration: InputDecoration(
       hintText: hint,
       prefixIcon: const Icon(Icons.search, size: 18),

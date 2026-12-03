@@ -37,28 +37,33 @@ void main() {
   });
   tearDown(() async => sl.reset());
 
-  testWidgets('busca no servidor 300 ms depois da última letra, sem perder o campo',
-      (t) async {
-    await t.pumpWidget(
-      MaterialApp(
-        theme: SivTheme.tema,
-        home: const Scaffold(body: CorSeletor()),
-      ),
-    );
-    await t.pumpAndSettle();
-    expect(repo.buscas, [null]); // carga inicial
+  testWidgets(
+    'busca no servidor 300 ms depois da última letra, sem perder o campo',
+    (t) async {
+      await t.pumpWidget(
+        MaterialApp(
+          theme: SivTheme.tema,
+          home: const Scaffold(body: CorSeletor()),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(repo.buscas, [null]); // carga inicial
 
-    final campo = find.byType(TextField);
-    await t.enterText(campo, 'a');
-    await t.pump(const Duration(milliseconds: 100));
-    await t.enterText(campo, 'az');
-    await t.pump(const Duration(milliseconds: 299));
-    expect(repo.buscas, [null], reason: 'ainda dentro dos 300 ms');
+      final campo = find.byType(TextField);
+      await t.enterText(campo, 'a');
+      await t.pump(const Duration(milliseconds: 100));
+      await t.enterText(campo, 'az');
+      await t.pump(const Duration(milliseconds: 299));
+      expect(repo.buscas, [null], reason: 'ainda dentro dos 300 ms');
 
-    await t.pump(const Duration(milliseconds: 2));
-    await t.pumpAndSettle();
-    expect(repo.buscas, [null, 'az'], reason: 'uma só busca, com o texto final');
-    expect(campo, findsOneWidget, reason: 'campo continua na tela');
-    expect(find.text('az'), findsOneWidget);
-  });
+      await t.pump(const Duration(milliseconds: 2));
+      await t.pumpAndSettle();
+      expect(repo.buscas, [
+        null,
+        'az',
+      ], reason: 'uma só busca, com o texto final');
+      expect(campo, findsOneWidget, reason: 'campo continua na tela');
+      expect(find.text('az'), findsOneWidget);
+    },
+  );
 }

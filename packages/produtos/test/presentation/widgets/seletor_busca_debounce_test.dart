@@ -15,6 +15,9 @@ class _Repo implements ICoresRepository {
   @override
   Future<List<Cor>> obterCores({String? nome, bool? inativo}) async {
     buscas.add(nome);
+    if (nome == null) {
+      return [CorDto(id: 1, inativo: false, nome: 'AZUL'), CorDto(id: 2, inativo: false, nome: 'ROSA')];
+    }
     return [CorDto(id: 1, inativo: false, nome: 'AZUL')];
   }
 
@@ -85,5 +88,8 @@ void main() {
 
     expect(repo.buscas, [null, 'az']);
     expect(find.byType(TextField), findsOneWidget);
+    // resultado da busca aparece SEM fechar o teclado/sair do campo
+    expect(find.text('ROSA'), findsNothing);
+    expect(find.text('AZUL'), findsWidgets);
   });
 }

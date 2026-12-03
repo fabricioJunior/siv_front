@@ -52,12 +52,14 @@ class ObterContagensEmAndamento {
     String? busca,
     int? funcionarioId,
     bool minhas = false,
+    String? etapa,
     int pagina = 1,
     int tamanho = 30,
   }) => _remote.contagensEmAndamento(
     busca: busca,
     funcionarioId: funcionarioId,
     minhas: minhas,
+    etapa: etapa,
     pagina: pagina,
     tamanho: tamanho,
   );

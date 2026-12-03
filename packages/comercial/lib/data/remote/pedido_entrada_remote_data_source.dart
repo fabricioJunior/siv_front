@@ -65,6 +65,7 @@ class PedidoEntradaRemoteDataSource extends RemoteDataSourceBase
     String? busca,
     int? funcionarioId,
     bool minhas = false,
+    String? etapa,
     int pagina = 1,
     int tamanho = 30,
   }) async {
@@ -74,6 +75,7 @@ class PedidoEntradaRemoteDataSource extends RemoteDataSourceBase
         if (busca != null && busca.trim().isNotEmpty) 'busca': busca.trim(),
         if (funcionarioId != null) 'funcionarioId': funcionarioId.toString(),
         if (minhas) 'minhas': 'true',
+        if (etapa != null) 'etapa': etapa,
         'pagina': pagina.toString(),
         'tamanho': tamanho.toString(),
       },

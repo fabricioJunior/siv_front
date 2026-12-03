@@ -108,6 +108,7 @@ class _ContagensEmAndamentoPageState extends State<ContagensEmAndamentoPage> {
                 podeMinhas: _cubit.funcionarioId != null,
                 onBusca: _aoDigitar,
                 onFiltro: (minhas) => _cubit.filtrar(minhas: minhas),
+                onEtapa: _cubit.filtrarEtapa,
                 onNova: _nova,
               ),
               Expanded(child: _corpo(context, state, mobile)),
@@ -208,6 +209,7 @@ class _Cabecalho extends StatelessWidget {
   final bool podeMinhas;
   final ValueChanged<String> onBusca;
   final ValueChanged<bool> onFiltro;
+  final ValueChanged<String?> onEtapa;
   final VoidCallback onNova;
 
   const _Cabecalho({
@@ -217,6 +219,7 @@ class _Cabecalho extends StatelessWidget {
     required this.podeMinhas,
     required this.onBusca,
     required this.onFiltro,
+    required this.onEtapa,
     required this.onNova,
   });
 
@@ -236,8 +239,10 @@ class _Cabecalho extends StatelessWidget {
         ),
       ),
     );
-    final filtros = Row(
-      mainAxisSize: MainAxisSize.min,
+    final filtros = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         _Filtro(
           chave: const Key('contagens_filtro_todas'),
@@ -245,13 +250,13 @@ class _Cabecalho extends StatelessWidget {
           ativo: !state.minhas,
           onTap: () => onFiltro(false),
         ),
-        const SizedBox(width: 8),
         _Filtro(
           chave: const Key('contagens_filtro_minhas'),
           rotulo: 'Minhas · ${state.totalDoFuncionario}',
           ativo: state.minhas,
           onTap: podeMinhas ? () => onFiltro(true) : null,
         ),
+        _FiltroEtapa(etapa: state.etapa, onChanged: onEtapa),
       ],
     );
     return Container(
@@ -283,6 +288,64 @@ class _Cabecalho extends StatelessWidget {
                 ),
               ],
             ),
+    );
+  }
+}
+
+/// Menu "Etapa": filtra as contagens pela etapa da trilha (null = todas).
+class _FiltroEtapa extends StatelessWidget {
+  final String? etapa;
+  final ValueChanged<String?> onChanged;
+
+  const _FiltroEtapa({required this.etapa, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = context.sivColors;
+    final ativo = etapa != null;
+    return PopupMenuButton<String?>(
+      key: const Key('contagens_filtro_etapa'),
+      tooltip: 'Filtrar por etapa',
+      onSelected: onChanged,
+      itemBuilder: (_) => [
+        const PopupMenuItem<String?>(
+          key: Key('contagens_etapa_todas'),
+          value: null,
+          child: Text('Todas as etapas'),
+        ),
+        for (final e in _etapasFiltraveis)
+          PopupMenuItem<String?>(
+            key: Key('contagens_etapa_$e'),
+            value: e,
+            child: Text(_rotulosEtapa[e]!),
+          ),
+      ],
+      child: Container(
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: ativo ? cores.acoEscuro : null,
+          border: ativo ? null : Border.all(color: cores.hairline),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        alignment: Alignment.center,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              ativo ? 'Etapa: ${_rotulosEtapa[etapa] ?? etapa}' : 'Etapa',
+              style: TextStyle(
+                color: ativo ? cores.textoSobreEscuroTitulo : cores.tinta,
+              ),
+            ),
+            Icon(
+              Icons.arrow_drop_down,
+              size: 20,
+              color: ativo ? cores.textoSobreEscuroTitulo : cores.tinta,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -499,6 +562,14 @@ class _LinhaDesktop extends StatelessWidget {
     );
   }
 }
+
+const _etapasFiltraveis = [
+  'contando',
+  'associando',
+  'etiquetando',
+  'conferindo',
+  'faturando',
+];
 
 const _rotulosEtapa = {
   'contando': 'Contando',

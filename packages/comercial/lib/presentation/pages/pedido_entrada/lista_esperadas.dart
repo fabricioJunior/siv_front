@@ -3,6 +3,7 @@ import 'package:comercial/presentation/pages/pedido_entrada/adicionar_foto_conta
 import 'package:comercial/presentation/pages/pedido_entrada/componentes_entrada.dart';
 import 'package:comercial/presentation/pages/pedido_entrada/foto_ampliada_dialog.dart';
 import 'package:core/borda_tracejada.dart';
+import 'package:core/presentation/debouncer.dart';
 import 'package:core/tema.dart';
 import 'package:flutter/material.dart';
 import 'package:produtos/models.dart';
@@ -39,6 +40,19 @@ class ListaEsperadas extends StatefulWidget {
 class _ListaEsperadasState extends State<ListaEsperadas> {
   String _busca = '';
   FiltroEsperadas _filtro = FiltroEsperadas.todas;
+
+  // Cada linha carrega uma foto: monta no máximo `_limite` e filtra só 300 ms
+  // depois da última letra (no iPhone, redesenhar tudo a cada letra estoura a
+  // memória do Safari e derruba a aba).
+  static const _passo = 12;
+  int _limite = _passo;
+  final _debouncer = Debouncer(milliseconds: 300);
+
+  @override
+  void dispose() {
+    _debouncer.cancel();
+    super.dispose();
+  }
 
   /// Fotos de chegada adicionadas localmente (key = referenciaId).
   final _fotosChegada = <int, List<ReferenciaMidiaSimples>>{};
@@ -84,7 +98,14 @@ class _ListaEsperadasState extends State<ListaEsperadas> {
             prefixIcon: Icon(Icons.search),
             hintText: 'Nome, código do fornecedor ou REF',
           ),
-          onChanged: (v) => setState(() => _busca = v),
+          onChanged: (v) => _debouncer.run(() {
+            if (mounted) {
+              setState(() {
+                _busca = v;
+                _limite = _passo;
+              });
+            }
+          }),
         ),
         const SizedBox(height: 12),
         Wrap(
@@ -100,7 +121,10 @@ class _ListaEsperadasState extends State<ListaEsperadas> {
                 key: Key('esperadas_filtro_${filtro.name}'),
                 label: Text('$rotulo · ${_total(filtro)}'),
                 selected: _filtro == filtro,
-                onSelected: (_) => setState(() => _filtro = filtro),
+                onSelected: (_) => setState(() {
+                  _filtro = filtro;
+                  _limite = _passo;
+                }),
                 materialTapTargetSize: MaterialTapTargetSize.padded,
               ),
           ],
@@ -116,7 +140,7 @@ class _ListaEsperadasState extends State<ListaEsperadas> {
             ),
           )
         else
-          for (final e in visiveis)
+          for (final e in visiveis.take(_limite))
             _ItemEsperada(
               esperada: e,
               fotos: _fotosEsperada(e),
@@ -137,6 +161,15 @@ class _ListaEsperadasState extends State<ListaEsperadas> {
                 onContar: () => widget.onEscolher(e),
               ),
             ),
+        if (visiveis.length > _limite)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: OutlinedButton(
+              key: const Key('esperadas_ver_mais'),
+              onPressed: () => setState(() => _limite += _passo),
+              child: Text('Ver mais (${visiveis.length - _limite})'),
+            ),
+          ),
         const SizedBox(height: 12),
         Row(
           children: [

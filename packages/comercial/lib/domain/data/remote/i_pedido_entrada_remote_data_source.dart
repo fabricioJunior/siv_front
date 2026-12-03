@@ -20,6 +20,7 @@ abstract class IPedidoEntradaRemoteDataSource {
     String? busca,
     int? funcionarioId,
     bool minhas = false,
+    String? etapa,
     int pagina = 1,
     int tamanho = 30,
   });

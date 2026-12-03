@@ -15,6 +15,9 @@ class ContagensEmAndamentoState extends Equatable {
   final String busca;
   final bool minhas;
 
+  /// Etapa filtrada no servidor (null = todas). Com etapa a lista vem inteira, sem páginas.
+  final String? etapa;
+
   const ContagensEmAndamentoState({
     this.carregando = true,
     this.carregandoMais = false,
@@ -24,11 +27,12 @@ class ContagensEmAndamentoState extends Equatable {
     this.totalDoFuncionario = 0,
     this.busca = '',
     this.minhas = false,
+    this.etapa,
   });
 
   /// Total do filtro ativo (Todas / Minhas): é o que a paginação precisa alcançar.
   int get totalDoFiltro => minhas ? totalDoFuncionario : total;
-  bool get temMais => itens.length < totalDoFiltro;
+  bool get temMais => etapa == null && itens.length < totalDoFiltro;
 
   ContagensEmAndamentoState copyWith({
     bool? carregando,
@@ -40,6 +44,8 @@ class ContagensEmAndamentoState extends Equatable {
     int? totalDoFuncionario,
     String? busca,
     bool? minhas,
+    String? etapa,
+    bool limparEtapa = false,
   }) => ContagensEmAndamentoState(
     carregando: carregando ?? this.carregando,
     carregandoMais: carregandoMais ?? this.carregandoMais,
@@ -49,6 +55,7 @@ class ContagensEmAndamentoState extends Equatable {
     totalDoFuncionario: totalDoFuncionario ?? this.totalDoFuncionario,
     busca: busca ?? this.busca,
     minhas: minhas ?? this.minhas,
+    etapa: limparEtapa ? null : (etapa ?? this.etapa),
   );
 
   @override
@@ -61,6 +68,7 @@ class ContagensEmAndamentoState extends Equatable {
     totalDoFuncionario,
     busca,
     minhas,
+    etapa,
   ];
 }
 
@@ -114,6 +122,12 @@ class ContagensEmAndamentoCubit extends Cubit<ContagensEmAndamentoState> {
     await carregar();
   }
 
+  Future<void> filtrarEtapa(String? etapa) async {
+    if (etapa == state.etapa) return;
+    emit(state.copyWith(etapa: etapa, limparEtapa: etapa == null));
+    await carregar();
+  }
+
   Future<void> maisItens() async {
     if (state.carregando || state.carregandoMais || !state.temMais) return;
     final id = _requisicao;
@@ -140,6 +154,7 @@ class ContagensEmAndamentoCubit extends Cubit<ContagensEmAndamentoState> {
     // O contador "Minhas" vem sempre que há funcionário; a lista só é filtrada em "Minhas".
     funcionarioId: funcionarioId,
     minhas: state.minhas,
+    etapa: state.etapa,
     pagina: pagina,
     tamanho: tamanhoPaginaContagens,
   );

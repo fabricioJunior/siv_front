@@ -17,6 +17,7 @@ class _Chamada {
 
 class _Remote extends Fake implements IPedidoEntradaRemoteDataSource {
   final chamadas = <_Chamada>[];
+  final etapas = <String?>[];
   ContagensEmAndamentoPagina Function(_Chamada) resposta;
   bool falha = false;
 
@@ -27,9 +28,11 @@ class _Remote extends Fake implements IPedidoEntradaRemoteDataSource {
     String? busca,
     int? funcionarioId,
     bool minhas = false,
+    String? etapa,
     int pagina = 1,
     int tamanho = 30,
   }) async {
+    etapas.add(etapa);
     final c = _Chamada(busca, funcionarioId, minhas, pagina);
     chamadas.add(c);
     if (falha) throw Exception('falhou');
@@ -148,6 +151,27 @@ void main() {
       expect(cubit.state.busca, 'duloren');
     });
 
+    test('filtrar por etapa manda a etapa ao servidor e não pagina', () async {
+      final r = _Remote(
+        (c) => ContagensEmAndamentoPagina(
+          total: 31,
+          totalDoFuncionario: 0,
+          itens: [_c(1, etapa: 'associando')],
+        ),
+      );
+      final cubit = _cubit(r);
+      await cubit.carregar();
+      expect(cubit.state.temMais, isTrue);
+
+      await cubit.filtrarEtapa('associando');
+      expect(r.etapas.last, 'associando');
+      expect(cubit.state.temMais, isFalse);
+
+      await cubit.filtrarEtapa(null);
+      expect(r.etapas.last, isNull);
+      await cubit.close();
+    });
+
     test('erro vira estado e "tentar de novo" recarrega', () async {
       final r = _Remote((_) => ContagensEmAndamentoPagina(itens: [_c(1)]))
         ..falha = true;
@@ -220,6 +244,29 @@ void main() {
       await t.tap(find.byKey(const Key('contagem_4821')));
       await t.pumpAndSettle();
       expect(rotas.last, '/pedido_entrada {pedidoId: 4821}');
+    });
+
+    testWidgets('menu Etapa filtra pela etapa escolhida', (t) async {
+      await _tela(t, const Size(390, 800));
+      final r = _Remote(
+        (c) => ContagensEmAndamentoPagina(
+          total: 1,
+          totalDoFuncionario: 0,
+          itens: [_c(1)],
+        ),
+      );
+      final cubit = _cubit(r);
+      await t.pumpWidget(_app(cubit));
+      await t.pumpAndSettle();
+
+      await t.tap(find.byKey(const Key('contagens_filtro_etapa')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('contagens_etapa_associando')));
+      await t.pumpAndSettle();
+
+      expect(r.etapas.last, 'associando');
+      expect(find.text('Etapa: Associar'), findsOneWidget);
+      await cubit.close();
     });
 
     testWidgets('"Minhas" desabilitado sem funcionário e novo contagem navega',

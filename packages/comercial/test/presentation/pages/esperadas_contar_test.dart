@@ -84,11 +84,38 @@ void main() {
       )));
 
       await t.enterText(find.byKey(const Key('esperadas_busca')), 'aurora');
-      await t.pump();
+      await t.pump(const Duration(milliseconds: 299));
+      expect(find.byKey(const Key('esperada_2')), findsOneWidget,
+          reason: 'só filtra 300 ms depois da última letra');
+      await t.pump(const Duration(milliseconds: 2));
       expect(find.byKey(const Key('esperada_2')), findsNothing);
 
       await t.tap(find.byKey(const Key('esperada_1')));
       expect(escolhida, _aurora);
+    });
+
+    testWidgets('mostra 12 por vez e o botão Ver mais traz o resto', (t) async {
+      t.view.physicalSize = const Size(800, 6000);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(_app(ListaEsperadas(
+        esperadas: [
+          for (var i = 1; i <= 30; i++)
+            ReferenciaEsperada(id: i, nome: 'Ref $i', aguardandoPrimeiraEntrada: true),
+        ],
+        contadoPorReferencia: const {},
+        onEscolher: (_) {},
+      )));
+      final linhas = find.byWidgetPredicate((w) =>
+          w.key is ValueKey<String> &&
+          RegExp(r'^esperada_\d+$').hasMatch((w.key as ValueKey<String>).value));
+      expect(linhas, findsNWidgets(12));
+      expect(find.text('Ver mais (18)'), findsOneWidget);
+
+      await t.tap(find.byKey(const Key('esperadas_ver_mais')));
+      await t.pump();
+      expect(linhas, findsNWidgets(24));
+      expect(find.text('Ver mais (6)'), findsOneWidget);
     });
 
     testWidgets('sem foto mostra o espaço tracejado, sem quebrar', (t) async {

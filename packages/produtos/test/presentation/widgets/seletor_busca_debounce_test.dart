@@ -61,4 +61,29 @@ void main() {
     expect(campo, findsOneWidget, reason: 'campo continua na tela');
     expect(find.text('az'), findsOneWidget);
   });
+
+  testWidgets('modo compacto (modal): busca ao digitar, sem fechar o teclado',
+      (t) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: SivTheme.tema,
+        home: const Scaffold(body: CorSeletor(compacto: true)),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(repo.buscas, [null]);
+
+    // abre a folha tocando no campo fechado
+    await t.tap(find.byType(InkWell).first);
+    await t.pumpAndSettle();
+
+    final campo = find.byType(TextField);
+    expect(campo, findsOneWidget);
+    await t.enterText(campo, 'az');
+    await t.pump(const Duration(milliseconds: 301));
+    await t.pumpAndSettle();
+
+    expect(repo.buscas, [null, 'az']);
+    expect(find.byType(TextField), findsOneWidget);
+  });
 }

@@ -1,5 +1,6 @@
 import 'package:core/bloc.dart';
 import 'package:core/injecoes.dart';
+import 'package:core/presentation/debouncer.dart';
 import 'package:core/seletores.dart';
 import 'package:flutter/material.dart';
 import 'package:produtos/models.dart';
@@ -17,8 +18,12 @@ class CategoriaSeletor extends StatefulWidget implements ISeletor {
   final Function(List<SelectData>)? onChanged;
   final String titulo;
 
+  /// Campo fechado que abre a busca (tela cheia no celular).
+  final bool compacto;
+
   const CategoriaSeletor({
     super.key,
+    this.compacto = false,
     this.modo = CategoriaSeletorModo.unica,
     this.idCategoriasSelecionadasIniciais = const [],
     this.onCategoriaChanged,
@@ -34,6 +39,10 @@ class CategoriaSeletor extends StatefulWidget implements ISeletor {
 }
 
 class _CategoriaSeletorState extends State<CategoriaSeletor> {
+  final _debouncer = Debouncer(milliseconds: 300);
+  CategoriasState? _ultimo;
+  List<Categoria>? _atuais;
+  String _busca = '';
   late final CategoriasBloc _categoriasBloc;
 
   @override
@@ -45,8 +54,20 @@ class _CategoriaSeletorState extends State<CategoriaSeletor> {
 
   @override
   void dispose() {
+    _debouncer.cancel();
     _categoriasBloc.close();
     super.dispose();
+  }
+
+  // A cada letra (parado por 300 ms) busca no servidor. Mantém a última lista
+  // visível enquanto a busca roda; senão o campo some e perde o foco.
+  void _onBuscaChanged(String texto) {
+    _busca = texto.trim();
+    _debouncer.run(() {
+      if (!mounted) return;
+      final b = _busca.isEmpty ? null : _busca;
+      _categoriasBloc.add(CategoriasIniciou(busca: b, inativa: false));
+    });
   }
 
   @override
@@ -57,9 +78,12 @@ class _CategoriaSeletorState extends State<CategoriaSeletor> {
       value: _categoriasBloc,
       child: BlocBuilder<CategoriasBloc, CategoriasState>(
         builder: (context, state) {
-          if (state is CategoriasCarregarEmProgresso) {
+          if (state is CategoriasCarregarSucesso) _ultimo = state;
+          final carregando = state is CategoriasCarregarEmProgresso;
+          if (carregando && _ultimo == null) {
             return const Center(child: CircularProgressIndicator.adaptive());
           }
+          final estado = carregando ? _ultimo! : state;
 
           if (state is CategoriasCarregarFalha) {
             return _mensagem(
@@ -69,7 +93,7 @@ class _CategoriaSeletorState extends State<CategoriaSeletor> {
             );
           }
 
-          if (state.categorias.isEmpty) {
+          if (estado.categorias.isEmpty && _busca.isEmpty) {
             return _mensagem(
               context,
               'Nenhuma categoria disponível para seleção.',
@@ -77,20 +101,22 @@ class _CategoriaSeletorState extends State<CategoriaSeletor> {
             );
           }
 
-          return SeletorGenerico<Categoria>(
-            itens: state.categorias,
+          final seletor = SeletorGenerico<Categoria>(
+            onBuscaChanged: _onBuscaChanged,
+            itens: estado.categorias,
             itemLabel: (categoria) => categoria.nome,
             itemKey: (categoria) => categoria.id ?? categoria.nome,
             modo: widget.modo == CategoriaSeletorModo.unica
                 ? SeletorGenericoModo.unica
                 : SeletorGenericoModo.multipla,
-            selecionadosIniciais: state.categorias
+            selecionadosIniciais: _atuais ?? ( estado.categorias
                 .where(
                   (categoria) => widget.idCategoriasSelecionadasIniciais
                       .contains(categoria.id),
                 )
-                .toList(),
+                .toList()),
             onChanged: (selecionadas) {
+              _atuais = selecionadas;
               final dados = selecionadas
                   .where((item) => item.id != null)
                   .map(
@@ -125,6 +151,9 @@ class _CategoriaSeletorState extends State<CategoriaSeletor> {
             toSelectData: (Categoria item) =>
                 SelectData(id: item.id!, nome: item.nome, data: const {}),
           );
+          return widget.compacto
+              ? SeletorGenericoCompacto<Categoria>(seletor: seletor)
+              : seletor;
         },
       ),
     );

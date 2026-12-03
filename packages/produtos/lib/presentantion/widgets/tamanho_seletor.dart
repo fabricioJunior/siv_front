@@ -1,5 +1,6 @@
 import 'package:core/bloc.dart';
 import 'package:core/injecoes.dart';
+import 'package:core/presentation/debouncer.dart';
 import 'package:flutter/material.dart';
 import 'package:produtos/models.dart';
 import 'package:produtos/presentation.dart';
@@ -17,8 +18,12 @@ class TamanhoSeletor extends StatefulWidget implements ISeletor {
   final Function(List<SelectData>)? onChanged;
   final String titulo;
 
+  /// Campo fechado que abre a busca (tela cheia no celular).
+  final bool compacto;
+
   const TamanhoSeletor({
     super.key,
+    this.compacto = false,
     this.modo = TamanhoSeletorModo.unica,
     this.tamanhosSelecionadosIniciais = const [],
     this.onTamanhosChanged,
@@ -42,6 +47,10 @@ class TamanhoSeletor extends StatefulWidget implements ISeletor {
 }
 
 class _TamanhoSeletorState extends State<TamanhoSeletor> {
+  final _debouncer = Debouncer(milliseconds: 300);
+  TamanhosState? _ultimo;
+  List<Tamanho>? _atuais;
+  String _busca = '';
   late final TamanhosBloc _tamanhosBloc;
   Set<int>? _idsExternosSelecionados;
 
@@ -53,8 +62,20 @@ class _TamanhoSeletorState extends State<TamanhoSeletor> {
 
   @override
   void dispose() {
+    _debouncer.cancel();
     _tamanhosBloc.close();
     super.dispose();
+  }
+
+  // A cada letra (parado por 300 ms) busca no servidor. Mantém a última lista
+  // visível enquanto a busca roda; senão o campo some e perde o foco.
+  void _onBuscaChanged(String texto) {
+    _busca = texto.trim();
+    _debouncer.run(() {
+      if (!mounted) return;
+      final b = _busca.isEmpty ? null : _busca;
+      _tamanhosBloc.add(TamanhosIniciou(busca: b, inativo: false));
+    });
   }
 
   @override
@@ -65,10 +86,13 @@ class _TamanhoSeletorState extends State<TamanhoSeletor> {
       value: _tamanhosBloc,
       child: BlocBuilder<TamanhosBloc, TamanhosState>(
         builder: (context, state) {
-          if (state is TamanhosCarregarEmProgresso ||
-              state is TamanhosDesativarEmProgresso) {
+          if (state is TamanhosCarregarSucesso) _ultimo = state;
+          final carregando = state is TamanhosCarregarEmProgresso ||
+              state is TamanhosDesativarEmProgresso;
+          if (carregando && _ultimo == null) {
             return const Center(child: CircularProgressIndicator.adaptive());
           }
+          final estado = carregando ? _ultimo! : state;
 
           if (state is TamanhosCarregarFalha ||
               state is TamanhosDesativarFalha) {
@@ -79,7 +103,7 @@ class _TamanhoSeletorState extends State<TamanhoSeletor> {
             );
           }
 
-          if (state.tamanhos.isEmpty) {
+          if (estado.tamanhos.isEmpty && _busca.isEmpty) {
             return _mensagem(
               context,
               'Nenhum tamanho disponível para seleção.',
@@ -87,18 +111,19 @@ class _TamanhoSeletorState extends State<TamanhoSeletor> {
             );
           }
 
-          final tamanhosAtivos = state.tamanhos
+          final tamanhosAtivos = estado.tamanhos
               .where((tamanho) => !tamanho.inativo)
               .toList();
 
-          return SeletorGenerico<Tamanho>(
+          final seletor = SeletorGenerico<Tamanho>(
+            onBuscaChanged: _onBuscaChanged,
             itens: tamanhosAtivos,
             itemLabel: (tamanho) => tamanho.nome,
             itemKey: (tamanho) => tamanho.id ?? tamanho.nome,
             modo: widget.modo == TamanhoSeletorModo.unica
                 ? SeletorGenericoModo.unica
                 : SeletorGenericoModo.multipla,
-            selecionadosIniciais: _idsExternosSelecionados != null
+            selecionadosIniciais: _atuais ?? ( _idsExternosSelecionados != null
                 ? tamanhosAtivos
                       .where((t) => _idsExternosSelecionados!.contains(t.id))
                       .toList()
@@ -109,8 +134,9 @@ class _TamanhoSeletorState extends State<TamanhoSeletor> {
                               _mesmoTamanho(tamanhoAtivo, tamanhoInicial),
                         ),
                       )
-                      .toList(),
+                      .toList()),
             onChanged: (dados) {
+              _atuais = dados;
               widget.onTamanhosChanged?.call(dados);
               widget.onChanged?.call(
                 dados.map((t) {
@@ -155,6 +181,9 @@ class _TamanhoSeletorState extends State<TamanhoSeletor> {
               }
             },
           );
+          return widget.compacto
+              ? SeletorGenericoCompacto<Tamanho>(seletor: seletor)
+              : seletor;
         },
       ),
     );

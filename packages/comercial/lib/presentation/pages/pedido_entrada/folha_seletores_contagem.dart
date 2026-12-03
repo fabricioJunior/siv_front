@@ -408,7 +408,7 @@ class _FolhaCoresState extends State<_FolhaCores> {
               _cabecalho(context, 'Cores', textos),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: _campoBusca(_busca, 'Buscar cor'),
+                child: _campoBusca(_busca, 'Buscar cor', () => setState(() {})),
               ),
               Expanded(
                 child: BlocBuilder<VariacoesProdutoBloc, VariacoesProdutoState>(
@@ -669,7 +669,7 @@ class _FolhaEstampaState extends State<_FolhaEstampa> {
               _cabecalho(context, 'Estampa', textos),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: _campoBusca(_busca, 'Buscar estampa'),
+                child: _campoBusca(_busca, 'Buscar estampa', () => setState(() {})),
               ),
               Expanded(
                 child: BlocBuilder<VariacoesProdutoBloc, VariacoesProdutoState>(
@@ -790,9 +790,14 @@ Widget _cabecalho(BuildContext context, String titulo, SivTextStyles textos) {
   );
 }
 
-Widget _campoBusca(TextEditingController controller, String hint) {
+Widget _campoBusca(
+  TextEditingController controller,
+  String hint,
+  VoidCallback aoDigitar,
+) {
   return TextField(
     controller: controller,
+    onChanged: (_) => aoDigitar(),
     decoration: InputDecoration(
       hintText: hint,
       prefixIcon: const Icon(Icons.search, size: 18),

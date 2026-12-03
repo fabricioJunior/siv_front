@@ -323,11 +323,6 @@ class _SeletorGenericoState<T> extends State<SeletorGenerico<T>> {
                             ),
                           ),
                           textInputAction: TextInputAction.done,
-                          // iOS Safari: com autocorreção/sugestões o texto
-                          // fica "em composição" e o app só recebe ao fechar
-                          // o teclado; sem elas chega a cada letra.
-                          autocorrect: false,
-                          enableSuggestions: false,
                           onChanged: (value) {
                             final texto = value.trimRight();
                             if (texto.isEmpty) {

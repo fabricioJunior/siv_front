@@ -749,7 +749,7 @@ class PedidoBloc extends Bloc<PedidoEvent, PedidoState> {
     } catch (e, s) {
       emit(state.copyWith(
           step: PedidoStep.falha,
-          erro: mensagemDeErroApi(e, 'Falha ao adicionar pagamento.')));
+          erro: mensagemErroPagamento(e)));
       addError(e, s);
     }
   }
@@ -1269,4 +1269,15 @@ class PedidoBloc extends Bloc<PedidoEvent, PedidoState> {
   String _dateOnly(DateTime value) {
     return value.toIso8601String().split('T').first;
   }
+}
+
+/// Início da mensagem quando a API recusa o pagamento por telefone ausente/inválido do cliente (a InfinityPay envia o código
+/// de confirmação por SMS para esse número). A tela usa o prefixo para abrir o aviso pedindo a correção do cadastro.
+const avisoTelefoneInvalido = 'Telefone do cliente ausente ou inválido.';
+
+String mensagemErroPagamento(Object e) {
+  final mensagem = mensagemDeErroApi(e, 'Falha ao adicionar pagamento.');
+  return mensagem.contains('TELEFONE_INVALIDO')
+      ? '$avisoTelefoneInvalido Atualize o telefone no cadastro do cliente (DDD + número) e gere o pagamento de novo.'
+      : mensagem;
 }

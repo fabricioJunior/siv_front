@@ -1142,10 +1142,25 @@ class _PedidoPageState extends State<PedidoPage> {
             if (_criandoPagamento) {
               setState(() => _criandoPagamento = false);
             }
+            final erro = state.erro ?? 'Falha ao processar pedido.';
+            if (erro.startsWith(avisoTelefoneInvalido)) {
+              showDialog<void>(
+                context: context,
+                builder: (_) => AlertDialog(
+                  title: const Text('Atualize o telefone do cliente'),
+                  content: Text(erro),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('Entendi'),
+                    ),
+                  ],
+                ),
+              );
+              return;
+            }
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.erro ?? 'Falha ao processar pedido.'),
-              ),
+              SnackBar(content: Text(erro)),
             );
           }
         },

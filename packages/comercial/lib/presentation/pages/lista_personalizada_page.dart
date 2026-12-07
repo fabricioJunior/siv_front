@@ -489,10 +489,9 @@ class _ListaPersonalizadaPageState extends State<ListaPersonalizadaPage> {
 
     void aplicar() {
       final novos = selecionados.where((id) => !idsAtuais.contains(id)).toList();
-      final removidos = idsAtuais.where((id) => !selecionados.contains(id)).toList();
-      _bloc.add(
-        ListaPersonalizadaItensAjustou(paraAdicionar: novos, paraRemover: removidos),
-      );
+      // Só adiciona: o seletor só conhece as referências que carregou, então tratar "não selecionada"
+      // como "remover" apagava da lista os itens que ele não listou (remover é por item, na lista).
+      _bloc.add(ListaPersonalizadaItensAjustou(paraAdicionar: novos, paraRemover: const []));
     }
 
     final conteudo = ReferenciaSeletor(

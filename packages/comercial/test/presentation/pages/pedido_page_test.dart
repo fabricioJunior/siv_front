@@ -736,6 +736,7 @@ void main() {
     String? origem,
     int? func = 1,
     bool exigeCodigo = true,
+    String? codigoVisivel,
     bool naEntrega = false,
     String? pag,
   }) =>
@@ -753,6 +754,7 @@ void main() {
         valorTotal: 100,
         desconto: 0,
         exigeCodigoRetirada: exigeCodigo,
+        codigoRetiradaVisivelParaOperador: codigoVisivel,
         pagamentoNaEntrega: naEntrega,
       );
 
@@ -900,8 +902,13 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  _Repo retiradaRepo({bool exige = true, List<Pedido> pendentes = const []}) => _Repo(
-        pedidoBase: ped(sit: 'encerrado', ent: 'embalado', pag: 'pago', exigeCodigo: exige),
+  _Repo retiradaRepo({bool exige = true, List<Pedido> pendentes = const [], String? codigoVisivel}) => _Repo(
+        pedidoBase: ped(
+            sit: 'encerrado',
+            ent: 'embalado',
+            pag: 'pago',
+            exigeCodigo: exige,
+            codigoVisivel: codigoVisivel),
         pagamentos: [pg(1, ok: true)],
         pendentes: pendentes,
         codigoCerto: exige ? '1234' : null,
@@ -929,6 +936,16 @@ void main() {
     expect(r.log, contains('retirada:1234'));
     expect(r.log.where((l) => l.startsWith('lote')), isEmpty);
     expect(find.text('Pedido concluído.'), findsOneWidget);
+  });
+
+  testWidgets('Retirada: mostra o código liberado pelo backend na janela de 1h', (t) async {
+    await abrir(t, retiradaRepo(codigoVisivel: '5203'), pagar: false);
+    expect(find.text('Código do cliente: 5203'), findsOneWidget);
+  });
+
+  testWidgets('Retirada: fora da janela (backend não manda o código) nada é mostrado', (t) async {
+    await abrir(t, retiradaRepo(), pagar: false);
+    expect(find.byKey(const Key('retirada_codigo_visivel')), findsNothing);
   });
 
   testWidgets('T3 Retirar junto: marcados saem depois da principal, no mesmo gesto', (t) async {

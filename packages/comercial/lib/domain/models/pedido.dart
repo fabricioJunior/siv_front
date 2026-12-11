@@ -35,6 +35,9 @@ abstract class Pedido implements Equatable {
   DateTime? get retiradoEm;
   DateTime? get conferidoEm;
   bool get exigeCodigoRetirada;
+
+  /// Código de retirada que o backend libera ao operador por 1h após o encerramento (sem janela = null).
+  String? get codigoRetiradaVisivelParaOperador;
   bool get pagamentoNaEntrega;
 
   factory Pedido.create({
@@ -72,6 +75,7 @@ abstract class Pedido implements Equatable {
     DateTime? retiradoEm,
     DateTime? conferidoEm,
     bool exigeCodigoRetirada,
+    String? codigoRetiradaVisivelParaOperador,
     bool pagamentoNaEntrega,
   }) = _PedidoImpl;
 
@@ -111,6 +115,7 @@ abstract class Pedido implements Equatable {
         retiradoEm,
         conferidoEm,
         exigeCodigoRetirada,
+        codigoRetiradaVisivelParaOperador,
         pagamentoNaEntrega,
       ];
 
@@ -188,6 +193,8 @@ class _PedidoImpl implements Pedido {
   @override
   final bool exigeCodigoRetirada;
   @override
+  final String? codigoRetiradaVisivelParaOperador;
+  @override
   final bool pagamentoNaEntrega;
 
   const _PedidoImpl({
@@ -225,6 +232,7 @@ class _PedidoImpl implements Pedido {
     this.retiradoEm,
     this.conferidoEm,
     this.exigeCodigoRetirada = true,
+    this.codigoRetiradaVisivelParaOperador,
     this.pagamentoNaEntrega = false,
   });
 
@@ -264,6 +272,7 @@ class _PedidoImpl implements Pedido {
         retiradoEm,
         conferidoEm,
         exigeCodigoRetirada,
+        codigoRetiradaVisivelParaOperador,
         pagamentoNaEntrega,
       ];
 

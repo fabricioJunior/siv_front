@@ -8,6 +8,9 @@ import 'package:flutter/services.dart';
 /// "Retirar junto" com os outros pedidos pendentes do cliente. Sem código, só o F9.
 class EtapaRetirada extends StatefulWidget {
   final bool exigeCodigo;
+
+  /// Código que o backend libera ao operador por 1h após o encerramento; null fora da janela.
+  final String? codigoVisivel;
   final List<Pedido> pendentes;
   final Set<int> marcados;
 
@@ -21,6 +24,7 @@ class EtapaRetirada extends StatefulWidget {
   const EtapaRetirada({
     super.key,
     required this.exigeCodigo,
+    this.codigoVisivel,
     required this.pendentes,
     required this.marcados,
     required this.erro,
@@ -110,6 +114,16 @@ class _EtapaRetiradaState extends State<EtapaRetirada> {
             children: [
               Text('CÓDIGO DE RETIRADA', style: textos.rotulo),
               const SizedBox(height: 10),
+              if (widget.codigoVisivel != null) ...[
+                SelectableText(
+                  'Código do cliente: ${widget.codigoVisivel}',
+                  key: const Key('retirada_codigo_visivel'),
+                  style: textos.valor,
+                ),
+                const SizedBox(height: 2),
+                Text('Visível por 1 hora após o encerramento do pedido.', style: textos.apoio),
+                const SizedBox(height: 10),
+              ],
               if (widget.exigeCodigo) ...[
                 Row(
                   children: [

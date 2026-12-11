@@ -70,6 +70,8 @@ class PedidoDto implements Pedido {
   @override
   final bool exigeCodigoRetirada;
   @override
+  final String? codigoRetiradaVisivelParaOperador;
+  @override
   final bool pagamentoNaEntrega;
 
   const PedidoDto({
@@ -107,6 +109,7 @@ class PedidoDto implements Pedido {
     this.retiradoEm,
     this.conferidoEm,
     this.exigeCodigoRetirada = true,
+    this.codigoRetiradaVisivelParaOperador,
     this.pagamentoNaEntrega = false,
   });
 
@@ -146,6 +149,7 @@ class PedidoDto implements Pedido {
       retiradoEm: _toDate(json['retiradoEm']),
       conferidoEm: _toDate(json['conferidoEm']),
       exigeCodigoRetirada: json['exigeCodigoRetirada'] as bool? ?? true,
+      codigoRetiradaVisivelParaOperador: json['codigoRetiradaVisivelParaOperador']?.toString(),
       pagamentoNaEntrega: json['pagamentoNaEntrega'] as bool? ?? false,
     );
   }
@@ -186,6 +190,7 @@ class PedidoDto implements Pedido {
       retiradoEm: pedido.retiradoEm,
       conferidoEm: pedido.conferidoEm,
       exigeCodigoRetirada: pedido.exigeCodigoRetirada,
+      codigoRetiradaVisivelParaOperador: pedido.codigoRetiradaVisivelParaOperador,
       pagamentoNaEntrega: pedido.pagamentoNaEntrega,
     );
   }
@@ -264,6 +269,7 @@ class PedidoDto implements Pedido {
         retiradoEm,
         conferidoEm,
         exigeCodigoRetirada,
+        codigoRetiradaVisivelParaOperador,
         pagamentoNaEntrega,
       ];
 

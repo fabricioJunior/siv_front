@@ -1879,6 +1879,7 @@ class _PedidoPageState extends State<PedidoPage> {
         ),
       IdEtapaPedido.retirada => EtapaRetirada(
           exigeCodigo: trilha.exigeCodigoRetirada,
+          codigoVisivel: state.pedido?.codigoRetiradaVisivelParaOperador,
           pendentes: state.outrosPedidosPendentes,
           marcados: _retirarJunto,
           erro: state.step == PedidoStep.falha ? state.erro : null,

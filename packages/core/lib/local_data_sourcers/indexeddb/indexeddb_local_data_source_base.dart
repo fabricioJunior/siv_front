@@ -34,17 +34,57 @@ abstract class IndexedDbLocalDataSourceBase<Dto extends HiveDto, E>
     await txn.completed;
   }
 
+  // Lotes menores + retry: uma transação com 1000+ registros (mais índices
+  // multiEntry) pode estourar o backend do browser ("UnknownError: An internal
+  // error was encountered in the Indexed Database server", visto no Chrome com
+  // pouco disco/memória). Lote pequeno reduz o pico; retry reabre a conexão.
+  // ponytail: 2 retries fixos, sem backoff exponencial; se persistir (disco
+  // cheio/banco corrompido) o erro sobe e o usuário precisa limpar dados do site.
+  static const _tamanhoLote = 200;
+  static const _tentativas = 3;
+
   @override
   Future<void> putAll(Iterable<dynamic> entities) async {
-    final dtos =
-        entities is! Iterable<Dto> ? entities.map((e) => toDto(e)) : entities;
+    final dtos = (entities is! Iterable<Dto>
+            ? entities.map((e) => toDto(e))
+            : entities)
+        .toList();
+    for (var i = 0; i < dtos.length; i += _tamanhoLote) {
+      final fim = i + _tamanhoLote < dtos.length ? i + _tamanhoLote : dtos.length;
+      final lote = dtos.sublist(i, fim);
+      for (var tentativa = 1;; tentativa++) {
+        try {
+          await _gravarLote(lote);
+          break;
+        } catch (_) {
+          if (tentativa >= _tentativas) rethrow;
+          await Future<void>.delayed(Duration(milliseconds: 300 * tentativa));
+        }
+      }
+    }
+  }
+
+  Future<void> _gravarLote(List<Dto> lote) async {
     final db = await getDb();
     final txn = db.transaction(storeName, idbModeReadWrite);
     final store = txn.objectStore(storeName);
-    for (final dto in dtos) {
+    for (final dto in lote) {
       await store.put((dto as StorageEntity).storageProperties, dto.dataBaseId);
     }
     await txn.completed;
+  }
+
+  // Safari/iOS lança "UnknownError: internal error ... Indexed Database server"
+  // (e mata a aba por memória) com milhares de requests pendentes na mesma
+  // transação -- prefixo curto na busca de produtos casa milhares de ids.
+  // Dispara em lotes sequenciais de 100 dentro da mesma transação.
+  static const _tamanhoLoteLeitura = 100;
+
+  Iterable<List<T>> _lotes<T>(List<T> itens) sync* {
+    for (var i = 0; i < itens.length; i += _tamanhoLoteLeitura) {
+      final fim = i + _tamanhoLoteLeitura;
+      yield itens.sublist(i, fim < itens.length ? fim : itens.length);
+    }
   }
 
   @override
@@ -91,7 +131,10 @@ abstract class IndexedDbLocalDataSourceBase<Dto extends HiveDto, E>
     final db = await getDb();
     final txn = db.transaction(storeName, idbModeReadOnly);
     final store = txn.objectStore(storeName);
-    final raws = await Future.wait(ids.map((id) => store.getObject(id)));
+    final raws = <Object?>[];
+    for (final lote in _lotes(ids.toList())) {
+      raws.addAll(await Future.wait(lote.map((id) => store.getObject(id))));
+    }
     await txn.completed;
     return raws
         .whereType<Object>()
@@ -109,7 +152,10 @@ abstract class IndexedDbLocalDataSourceBase<Dto extends HiveDto, E>
     final db = await getDb();
     final txn = db.transaction(storeName, idbModeReadOnly);
     final index = txn.objectStore(storeName).index(indexName);
-    final results = await Future.wait(values.map((v) => index.getAll(v)));
+    final results = <List<Object>>[];
+    for (final lote in _lotes(values.toList())) {
+      results.addAll(await Future.wait(lote.map((v) => index.getAll(v))));
+    }
     await txn.completed;
     return results
         .expand((raws) => raws)

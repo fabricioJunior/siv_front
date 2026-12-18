@@ -7,7 +7,7 @@ import 'package:comercial/presentation/widgets/lista_textos.dart';
 import 'package:core/tema.dart';
 import 'package:flutter/material.dart';
 
-enum ListasAba { catalogo, provador, grupos, vitrine }
+enum ListasAba { catalogo, provador, grupos, vitrine, links }
 
 class ListasPersonalizadasPage extends StatefulWidget {
   final ListasAba abaInicial;
@@ -32,6 +32,7 @@ class _ListasPersonalizadasPageState extends State<ListasPersonalizadasPage>
     with SingleTickerProviderStateMixin {
   late final ListasPersonalizadasBloc _bloc;
   EcommerceVitrineBloc? _vitrineBloc;
+  EcommerceLinksCubit? _linksCubit;
   EcommercesBloc? _ecommercesBloc;
   late final TabController _tabs;
   late final List<ListasAba> _abas;
@@ -44,7 +45,7 @@ class _ListasPersonalizadasPageState extends State<ListasPersonalizadasPage>
     final listas = widget.temAcesso('ECOFM004');
     _abas = [
       if (listas) ...[ListasAba.catalogo, ListasAba.provador, ListasAba.grupos],
-      if (widget.temAcesso('ECOFM001')) ListasAba.vitrine,
+      if (widget.temAcesso('ECOFM001')) ...[ListasAba.vitrine, ListasAba.links],
     ];
     final inicial = _abas.indexOf(widget.abaInicial);
     _tabs = TabController(
@@ -56,6 +57,7 @@ class _ListasPersonalizadasPageState extends State<ListasPersonalizadasPage>
     _bloc = sl<ListasPersonalizadasBloc>();
     if (_abas.contains(ListasAba.vitrine)) {
       _vitrineBloc = sl<EcommerceVitrineBloc>();
+      _linksCubit = sl<EcommerceLinksCubit>();
       _ecommercesBloc = sl<EcommercesBloc>()
         ..add(const EcommercesCarregarSolicitado());
     }
@@ -95,6 +97,7 @@ class _ListasPersonalizadasPageState extends State<ListasPersonalizadasPage>
   void _selecionarCanal(int id) {
     setState(() => _canalId = id);
     _vitrineBloc!.add(EcommerceVitrineIniciou(ecommerceId: id));
+    _linksCubit!.carregar(id);
   }
 
   @override
@@ -103,6 +106,7 @@ class _ListasPersonalizadasPageState extends State<ListasPersonalizadasPage>
     _scrollController.dispose();
     _bloc.close();
     _vitrineBloc?.close();
+    _linksCubit?.close();
     _ecommercesBloc?.close();
     super.dispose();
   }
@@ -128,6 +132,7 @@ class _ListasPersonalizadasPageState extends State<ListasPersonalizadasPage>
     ListasAba.provador: 'Provador',
     ListasAba.grupos: 'Grupos',
     ListasAba.vitrine: 'Vitrine do site',
+    ListasAba.links: 'Links',
   };
 
   /// Contador ao lado do rótulo. Só o que já foi carregado tem número.
@@ -143,6 +148,7 @@ class _ListasPersonalizadasPageState extends State<ListasPersonalizadasPage>
         final g = _vitrineBloc?.state.grupos.length ?? 0;
         return g > 0 ? g : null;
       case ListasAba.vitrine:
+      case ListasAba.links:
         return null;
     }
   }
@@ -179,7 +185,7 @@ class _ListasPersonalizadasPageState extends State<ListasPersonalizadasPage>
     final cores = context.sivColors;
     final mostrarNovaLista =
         _aba == ListasAba.catalogo || _aba == ListasAba.provador;
-    final vitrineAberta = _aba == ListasAba.vitrine;
+    final vitrineAberta = _aba == ListasAba.vitrine || _aba == ListasAba.links;
     final canais = _ecommercesBloc?.state.ecommerces
             .where((c) => c.id != null)
             .toList() ??
@@ -256,6 +262,7 @@ class _ListasPersonalizadasPageState extends State<ListasPersonalizadasPage>
     return MultiBlocProvider(
       providers: [
         BlocProvider<EcommerceVitrineBloc>.value(value: vitrine),
+        BlocProvider<EcommerceLinksCubit>.value(value: _linksCubit!),
         BlocProvider<EcommercesBloc>.value(value: _ecommercesBloc!),
       ],
       child: BlocListener<EcommercesBloc, EcommercesState>(
@@ -303,6 +310,8 @@ class _ListasPersonalizadasPageState extends State<ListasPersonalizadasPage>
             onCanalChanged: _selecionarCanal,
           ),
         );
+      case ListasAba.links:
+        return LinksAba(canalId: _canalId);
       case ListasAba.catalogo:
       case ListasAba.provador:
         return BlocBuilder<ListasPersonalizadasBloc, ListasPersonalizadasState>(

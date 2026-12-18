@@ -22,6 +22,25 @@ abstract final class SivIcones {
   /// Abre/fecha um grupo na prévia do menu.
   static const IconData expandir = LucideIcons.chevronDown;
 
+  /// Ícones da página de links do site (chave = a gravada no apollo-api e
+  /// desenhada no site). Marcas (Instagram etc.) não existem no Lucide: usam
+  /// um símbolo próximo; no site o desenho é o da marca.
+  static const Map<String, IconData> linksSite = {
+    'instagram': LucideIcons.camera,
+    'whatsapp': LucideIcons.messageCircle,
+    'tiktok': LucideIcons.music,
+    'facebook': LucideIcons.thumbsUp,
+    'youtube': LucideIcons.circlePlay,
+    'loja': LucideIcons.shoppingBag,
+    'cartao': LucideIcons.creditCard,
+    'presente': LucideIcons.gift,
+    'estrela': LucideIcons.star,
+    'localizacao': LucideIcons.mapPin,
+    'telefone': LucideIcons.phone,
+    'email': LucideIcons.mail,
+    'link': LucideIcons.link,
+  };
+
   /// Tamanho em linhas de lista.
   static const double tamanhoLinha = 18;
 

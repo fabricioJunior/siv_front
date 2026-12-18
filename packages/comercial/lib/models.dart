@@ -31,6 +31,7 @@ export 'domain/models/lista_personalizada.dart';
 export 'domain/models/lista_personalizada_resumo.dart';
 export 'domain/models/lista_grupo.dart';
 export 'domain/models/ecommerce_vitrine.dart';
+export 'domain/models/ecommerce_link.dart';
 export 'domain/models/importacao_pedido_transferencia.dart';
 export 'domain/models/pedido_entrada.dart';
 export 'domain/models/importacao_venda.dart';

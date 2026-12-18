@@ -101,6 +101,9 @@ void _remoteDataSources() {
   sl.registerFactory<IEcommerceVitrineRemoteDataSource>(
     () => EcommerceVitrineRemoteDataSource(informacoesParaRequest: sl()),
   );
+  sl.registerFactory<IEcommerceLinksRemoteDataSource>(
+    () => EcommerceLinksRemoteDataSource(informacoesParaRequest: sl()),
+  );
   sl.registerFactory<IListasGruposRemoteDataSource>(
     () => ListasGruposRemoteDataSource(informacoesParaRequest: sl()),
   );
@@ -161,6 +164,9 @@ void _repositories() {
   );
   sl.registerFactory<IEcommerceVitrineRepository>(
     () => EcommerceVitrineRepository(remoteDataSource: sl()),
+  );
+  sl.registerFactory<IEcommerceLinksRepository>(
+    () => EcommerceLinksRepository(remoteDataSource: sl()),
   );
   sl.registerFactory<IListasGruposRepository>(
     () => ListasGruposRepository(remoteDataSource: sl()),
@@ -571,6 +577,12 @@ void _useCases() {
   sl.registerFactory<SalvarVitrineEcommerce>(
     () => SalvarVitrineEcommerce(repository: sl()),
   );
+  sl.registerFactory<RecuperarLinksEcommerce>(
+    () => RecuperarLinksEcommerce(repository: sl()),
+  );
+  sl.registerFactory<SalvarLinksEcommerce>(
+    () => SalvarLinksEcommerce(repository: sl()),
+  );
   sl.registerFactory<AtualizarListaPersonalizada>(
     () => AtualizarListaPersonalizada(repository: sl()),
   );
@@ -860,6 +872,9 @@ void _presentation() {
 
   sl.registerFactory<EcommerceVitrineBloc>(
     () => EcommerceVitrineBloc(sl(), sl(), sl(), sl(), sl()),
+  );
+  sl.registerFactory<EcommerceLinksCubit>(
+    () => EcommerceLinksCubit(sl(), sl()),
   );
   sl.registerFactory<ListasGruposBloc>(() => ListasGruposBloc(sl(), sl()));
   sl.registerFactory<ListaGrupoBloc>(

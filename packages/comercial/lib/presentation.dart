@@ -100,5 +100,7 @@ export 'presentation/blocs/lista_grupo_bloc/lista_grupo_bloc.dart';
 export 'presentation/pages/grupos_aba.dart';
 export 'presentation/pages/lista_grupo_page.dart';
 export 'presentation/blocs/ecommerce_vitrine_bloc/ecommerce_vitrine_bloc.dart';
+export 'presentation/blocs/ecommerce_links_cubit/ecommerce_links_cubit.dart';
+export 'presentation/pages/links_aba.dart';
 export 'presentation/pages/vitrine_aba.dart';
 export 'presentation/blocs/variacoes_produto_bloc/variacoes_produto_bloc.dart';

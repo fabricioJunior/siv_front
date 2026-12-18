@@ -1,5 +1,7 @@
 import 'package:comercial/domain/data/repositories/i_ecommerce_repository.dart';
+import 'package:comercial/domain/data/repositories/i_ecommerce_links_repository.dart';
 import 'package:comercial/domain/data/repositories/i_ecommerce_vitrine_repository.dart';
+import 'package:comercial/domain/models/ecommerce_link.dart';
 import 'package:comercial/domain/data/repositories/i_lista_personalizada_repository.dart';
 import 'package:comercial/domain/data/repositories/i_listas_grupos_repository.dart';
 import 'package:comercial/domain/models/ecommerce.dart';
@@ -122,6 +124,14 @@ class _EcommerceRepo implements IEcommerceRepository {
   noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+class _LinksRepo implements IEcommerceLinksRepository {
+  @override
+  Future<List<EcommerceLink>> recuperar(int ecommerceId) async => const [];
+
+  @override
+  Future<void> salvar(int ecommerceId, List<EcommerceLink> links) async {}
+}
+
 Future<void> _montarPagina(
   WidgetTester tester, {
   required bool vitrine,
@@ -144,6 +154,12 @@ Future<void> _montarPagina(
       listas,
       ListarListasGrupos(repository: grupos),
       RecuperarListaGrupo(repository: grupos),
+    ),
+  );
+  sl.registerFactory(
+    () => EcommerceLinksCubit(
+      RecuperarLinksEcommerce(repository: _LinksRepo()),
+      SalvarLinksEcommerce(repository: _LinksRepo()),
     ),
   );
   sl.registerFactory(

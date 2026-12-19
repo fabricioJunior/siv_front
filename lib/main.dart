@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:siv_front/data/infra/isar_bootstrap.dart';
+import 'package:siv_front/data/infra/pagina_morta.dart';
 import 'package:siv_front/hive_storage_types.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_quill/flutter_quill.dart'
@@ -51,6 +52,7 @@ void main() async {
         await _bootstrap();
         initPrintingConfigs();
         runApp(MyApp());
+        _reportarPaginaMorta();
       } catch (e, s) {
         log(
           'Falha na inicialização do app: $e',
@@ -60,6 +62,21 @@ void main() async {
         await Sentry.captureException(e, stackTrace: s);
         runApp(AppInitializationErrorApp(error: e, stackTrace: s));
       }
+    },
+  );
+}
+
+// Web: se o navegador matou a página anterior sem aviso (iOS Safari sem memória), manda ao Sentry
+// quanto tempo ela vivia e há quanto tempo o usuário tinha voltado a ela.
+void _reportarPaginaMorta() {
+  final dados = lerPaginaMorta();
+  if (dados == null) return;
+  Sentry.captureMessage(
+    'Navegador encerrou a página sem aviso',
+    level: SentryLevel.warning,
+    withScope: (scope) {
+      scope.fingerprint = ['pagina-morta'];
+      scope.setContexts('pagina_morta', dados);
     },
   );
 }

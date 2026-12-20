@@ -1,15 +1,18 @@
 import 'package:core/frete_portas.dart';
 import 'package:core/injecoes.dart';
+import 'package:comercial/presentation/pagamento/avaliar_frete_gratis.dart';
 import 'package:flutter/material.dart';
 
 /// Pergunta se há retorno do entregador e cota o frete motoboy do [canal]
 /// (`balcao` | `pedido`). Retorna o total, ou null se cancelado ou sem
-/// cobertura (avisa com SnackBar e a taxa segue manual).
+/// cobertura (avisa com SnackBar e a taxa segue manual). Com [valorCompra],
+/// se o frete grátis valer, retorna 0 e avisa.
 Future<double?> cotarFreteMotoboy(
   BuildContext context, {
   required String canal,
   String? bairro,
   String? cidade,
+  double? valorCompra,
 }) async {
   var retorno = false;
   final ok = await showDialog<bool>(
@@ -49,6 +52,16 @@ Future<double?> cotarFreteMotoboy(
       const SnackBar(content: Text('Sem frete motoboy para este endereço.')),
     );
     return null;
+  }
+  if (valorCompra != null) {
+    final a = await avaliarFreteGratis(canal: canal, valorCompra: valorCompra);
+    if (!context.mounted) return null;
+    if (a != null && a.gratis) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(textoFreteGratisAplicado(a))),
+      );
+      return 0;
+    }
   }
   return cotacao.total;
 }

@@ -76,6 +76,10 @@ class PromocaoDto implements Promocao {
   @override
   final List<PromocaoFormaPagamento> formasPagamento;
   @override
+  final bool? freteGratisAtivo;
+  @override
+  final double? freteGratisValorMinimo;
+  @override
   final DateTime? criadoEm;
   @override
   final DateTime? atualizadoEm;
@@ -117,6 +121,8 @@ class PromocaoDto implements Promocao {
     this.ativa = true,
     this.restringirFormasPagamento = false,
     this.formasPagamento = const [],
+    this.freteGratisAtivo,
+    this.freteGratisValorMinimo,
     this.criadoEm,
     this.atualizadoEm,
   });
@@ -178,6 +184,8 @@ class PromocaoDto implements Promocao {
                   PromocaoFormaPagamento.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      freteGratisAtivo: json['freteGratisAtivo'] as bool?,
+      freteGratisValorMinimo: _parseDouble(json['freteGratisValorMinimo']),
       criadoEm: _parseDateTime(json['criadoEm']),
       atualizadoEm: _parseDateTime(json['atualizadoEm']),
     );
@@ -221,6 +229,8 @@ class PromocaoDto implements Promocao {
       ativa: promocao.ativa,
       restringirFormasPagamento: promocao.restringirFormasPagamento,
       formasPagamento: promocao.formasPagamento,
+      freteGratisAtivo: promocao.freteGratisAtivo,
+      freteGratisValorMinimo: promocao.freteGratisValorMinimo,
       criadoEm: promocao.criadoEm,
       atualizadoEm: promocao.atualizadoEm,
     );
@@ -274,6 +284,9 @@ class PromocaoDto implements Promocao {
       'restringirFormasPagamento': restringirFormasPagamento,
       'formasPagamento':
           formasPagamento.map((forma) => forma.toJson()).toList(),
+      // null explícito = herdar a configuração da empresa (limpa no update).
+      'freteGratisAtivo': freteGratisAtivo,
+      'freteGratisValorMinimo': freteGratisValorMinimo,
     };
   }
 
@@ -317,6 +330,8 @@ class PromocaoDto implements Promocao {
         ativa,
         restringirFormasPagamento,
         formasPagamento,
+        freteGratisAtivo,
+        freteGratisValorMinimo,
         criadoEm,
         atualizadoEm,
       ];

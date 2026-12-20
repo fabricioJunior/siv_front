@@ -23,6 +23,7 @@ enum _SecaoEmpresa {
   configEntrega('Config. entrega', Icons.local_shipping_outlined),
   configFrete('Config. frete', Icons.route_outlined),
   configMotoboy('Frete motoboy', Icons.two_wheeler_outlined),
+  configFreteGratis('Frete grátis', Icons.local_offer_outlined),
   integracaoMeta('Integração Meta', Icons.campaign_outlined),
   integracoesPagamento('Integrações de pagamento', Icons.payments_outlined);
 
@@ -447,6 +448,15 @@ class _EmpresaPageState extends State<EmpresaPage> {
           titulo: 'Frete por motoboy',
           descricao: 'Tabelas de frete por bairro, cidade ou região e canais.',
           rota: '/configuracao_frete_motoboy',
+          empresa: empresa,
+        );
+      case _SecaoEmpresa.configFreteGratis:
+        return _cardAtalho(
+          context,
+          titulo: 'Frete grátis',
+          descricao:
+              'Valor mínimo e prazo para balcão/pedidos e e-commerce/IA.',
+          rota: '/configuracao_frete_gratis',
           empresa: empresa,
         );
       case _SecaoEmpresa.integracaoMeta:

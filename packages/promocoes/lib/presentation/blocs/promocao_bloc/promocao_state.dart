@@ -35,6 +35,8 @@ class PromocaoState extends Equatable {
   final bool ativa;
   final bool restringirFormasPagamento;
   final List<PromocaoFormaPagamento> formasPagamento;
+  final bool? freteGratisAtivo;
+  final double? freteGratisValorMinimo;
   final List<FormaDePagamento> formasDePagamentoDisponiveis;
   final Promocao? promocao;
   final String? erro;
@@ -75,6 +77,8 @@ class PromocaoState extends Equatable {
     this.ativa = true,
     this.restringirFormasPagamento = false,
     this.formasPagamento = const [],
+    this.freteGratisAtivo,
+    this.freteGratisValorMinimo,
     this.formasDePagamentoDisponiveis = const [],
     this.promocao,
     this.erro,
@@ -119,6 +123,8 @@ class PromocaoState extends Equatable {
         ativa = origem.ativa,
         restringirFormasPagamento = origem.restringirFormasPagamento,
         formasPagamento = origem.formasPagamento,
+        freteGratisAtivo = origem.freteGratisAtivo,
+        freteGratisValorMinimo = origem.freteGratisValorMinimo,
         promocao = origem,
         erro = null,
         step = step ?? PromocaoStep.editando;
@@ -158,6 +164,10 @@ class PromocaoState extends Equatable {
     bool? ativa,
     bool? restringirFormasPagamento,
     List<PromocaoFormaPagamento>? formasPagamento,
+    // true: aplica freteGratisAtivo/ValorMinimo mesmo nulos (herdar/limpar).
+    bool definirFreteGratis = false,
+    bool? freteGratisAtivo,
+    double? freteGratisValorMinimo,
     List<FormaDePagamento>? formasDePagamentoDisponiveis,
     Promocao? promocao,
     String? erro,
@@ -202,6 +212,11 @@ class PromocaoState extends Equatable {
       restringirFormasPagamento:
           restringirFormasPagamento ?? this.restringirFormasPagamento,
       formasPagamento: formasPagamento ?? this.formasPagamento,
+      freteGratisAtivo:
+          definirFreteGratis ? freteGratisAtivo : this.freteGratisAtivo,
+      freteGratisValorMinimo: definirFreteGratis
+          ? freteGratisValorMinimo
+          : this.freteGratisValorMinimo,
       formasDePagamentoDisponiveis:
           formasDePagamentoDisponiveis ?? this.formasDePagamentoDisponiveis,
       promocao: promocao ?? this.promocao,
@@ -246,6 +261,8 @@ class PromocaoState extends Equatable {
         ativa,
         restringirFormasPagamento,
         formasPagamento,
+        freteGratisAtivo,
+        freteGratisValorMinimo,
         formasDePagamentoDisponiveis,
         promocao,
         erro,

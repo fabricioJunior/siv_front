@@ -425,4 +425,23 @@ void main() {
       expect(bloc.state.canal, PromocaoCanal.loja);
     },
   );
+
+  blocTest<PromocaoBloc, PromocaoState>(
+    'frete grátis: desativar zera o mínimo e vai no payload; herdar volta a null',
+    build: () => criarBloc(),
+    act: (bloc) async {
+      bloc.add(PromocaoIniciou());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(PromocaoFreteGratisAlterado(ativo: true, valorMinimo: 300));
+      bloc.add(PromocaoFreteGratisAlterado(ativo: false, valorMinimo: 300));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.freteGratisAtivo, isFalse);
+      expect(bloc.state.freteGratisValorMinimo, isNull);
+      bloc.add(PromocaoFreteGratisAlterado());
+    },
+    verify: (bloc) {
+      expect(bloc.state.freteGratisAtivo, isNull);
+      expect(bloc.state.freteGratisValorMinimo, isNull);
+    },
+  );
 }

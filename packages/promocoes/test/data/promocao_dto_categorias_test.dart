@@ -88,4 +88,25 @@ void main() {
     expect(dto.categorias, const [PromocaoCategoria(categoriaId: 3)]);
     expect(dto.excecaoReferenciaIds, const [9]);
   });
+
+  test('frete grátis: herda por padrão (null explícito) e lê/escreve valores', () {
+    final base = {
+      'nome': 'Promo',
+      'dataInicio': '2026-01-01',
+      'dataFim': '2026-01-31',
+      'tipoDesconto': 'percentual',
+      'tipoEscopo': 'geral',
+    };
+    final padrao = PromocaoDto.fromJson(base);
+    expect(padrao.freteGratisAtivo, isNull);
+    final j = padrao.toCreateJson();
+    expect(j.containsKey('freteGratisAtivo'), isTrue);
+    expect(j['freteGratisAtivo'], isNull);
+    expect(j['freteGratisValorMinimo'], isNull);
+
+    final ligado = PromocaoDto.fromJson(
+        {...base, 'freteGratisAtivo': true, 'freteGratisValorMinimo': '199.9'});
+    expect(ligado.freteGratisAtivo, isTrue);
+    expect(ligado.toUpdateJson()['freteGratisValorMinimo'], 199.9);
+  });
 }

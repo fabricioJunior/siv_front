@@ -6,6 +6,7 @@ import 'package:promocoes/models.dart';
 import 'package:promocoes/presentation.dart';
 import 'package:promocoes/presentation/widgets/campo_data.dart';
 import 'package:promocoes/presentation/widgets/canais_chips.dart';
+import 'package:promocoes/presentation/widgets/frete_gratis_promocao_widget.dart';
 import 'package:promocoes/presentation/widgets/form_promocional_layout.dart';
 
 class PromocaoFormPage extends StatefulWidget {
@@ -96,6 +97,8 @@ class _PromocaoFormPageState extends State<PromocaoFormPage> {
       s.periodoLimiteCliente != null ||
       s.restringirFormasPagamento ||
       s.formasPagamento.isNotEmpty ||
+      s.freteGratisAtivo != null ||
+      s.freteGratisValorMinimo != null ||
       s.somenteAniversariante;
 
   Widget _corpo(BuildContext context, PromocaoState state) {
@@ -332,6 +335,15 @@ class _PromocaoFormPageState extends State<PromocaoFormPage> {
                 ),
                 onFormasPagamentoChanged: (formas) =>
                     _onCampoAlterado(context, formasPagamento: formas),
+              ),
+              gap,
+              FreteGratisPromocaoWidget(
+                ativo: state.freteGratisAtivo,
+                valorMinimo: state.freteGratisValorMinimo,
+                onChanged: (ativo, minimo) => context
+                    .read<PromocaoBloc>()
+                    .add(PromocaoFreteGratisAlterado(
+                        ativo: ativo, valorMinimo: minimo)),
               ),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,

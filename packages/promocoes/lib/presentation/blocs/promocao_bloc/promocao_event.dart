@@ -85,4 +85,12 @@ class PromocaoCampoAlterado extends PromocaoEvent {
   });
 }
 
+// Substitui os dois campos de frete grátis (nulos são válidos: herdar/sem mínimo).
+class PromocaoFreteGratisAlterado extends PromocaoEvent {
+  final bool? ativo;
+  final double? valorMinimo;
+
+  PromocaoFreteGratisAlterado({this.ativo, this.valorMinimo});
+}
+
 class PromocaoSalvou extends PromocaoEvent {}

@@ -18,12 +18,18 @@ void _remoteDataSources() {
   sl.registerFactory<IFreteRemoteDataSource>(
     () => FreteRemoteDataSource(informacoesParaRequest: sl()),
   );
+  sl.registerFactory<IFreteGratisRemoteDataSource>(
+    () => FreteGratisRemoteDataSource(informacoesParaRequest: sl()),
+  );
   sl.registerFactory<IFreteMotoboyRemoteDataSource>(
     () => FreteMotoboyRemoteDataSource(informacoesParaRequest: sl()),
   );
 }
 
 void _repositories() {
+  sl.registerFactory<IFreteGratisRepository>(
+    () => FreteGratisRepository(remoteDataSource: sl()),
+  );
   sl.registerFactory<IFreteMotoboyRepository>(
     () => FreteMotoboyRepository(remoteDataSource: sl()),
   );
@@ -60,6 +66,15 @@ void _useCases() {
   sl.registerFactory<VincularCanalFreteMotoboy>(
     () => VincularCanalFreteMotoboy(repository: sl()),
   );
+  sl.registerFactory<ListarConfiguracoesFreteGratis>(
+    () => ListarConfiguracoesFreteGratis(repository: sl()),
+  );
+  sl.registerFactory<SalvarConfiguracaoFreteGratis>(
+    () => SalvarConfiguracaoFreteGratis(repository: sl()),
+  );
+  sl.registerFactory<PortaAvaliarFreteGratis>(
+    () => AvaliarFreteGratis(repository: sl()),
+  );
   sl.registerFactory<PortaCotarFreteMotoboy>(
     () => CotarFreteMotoboy(repository: sl()),
   );
@@ -68,6 +83,9 @@ void _useCases() {
   );
   sl.registerFactory<ListarTransportadorasFrete>(
     () => ListarTransportadorasFrete(repository: sl()),
+  );
+  sl.registerFactory<ListarAgenciasFrete>(
+    () => ListarAgenciasFrete(repository: sl()),
   );
   sl.registerFactory<SalvarIntegracaoFrete>(
     () => SalvarIntegracaoFrete(repository: sl()),
@@ -105,8 +123,9 @@ void _presentation() {
   sl.registerFactory<FreteMotoboyBloc>(
     () => FreteMotoboyBloc(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
   );
+  sl.registerFactory<FreteGratisBloc>(() => FreteGratisBloc(sl(), sl()));
   sl.registerFactory<ConfiguracaoFreteBloc>(
-    () => ConfiguracaoFreteBloc(sl(), sl(), sl(), sl(), sl()),
+    () => ConfiguracaoFreteBloc(sl(), sl(), sl(), sl(), sl(), sl()),
   );
   sl.registerFactory<ConfiguracaoEntregaBloc>(
     () => ConfiguracaoEntregaBloc(sl(), sl()),

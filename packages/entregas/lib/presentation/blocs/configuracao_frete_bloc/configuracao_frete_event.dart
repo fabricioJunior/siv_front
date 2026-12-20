@@ -5,9 +5,10 @@ abstract class ConfiguracaoFreteEvent {}
 class ConfiguracaoFreteIniciou extends ConfiguracaoFreteEvent {}
 
 class ConfiguracaoFreteSalvar extends ConfiguracaoFreteEvent {
-  final List<String> transportadoras;
+  final List<int> transportadoras;
+  final List<int> servicos;
 
-  ConfiguracaoFreteSalvar(this.transportadoras);
+  ConfiguracaoFreteSalvar(this.transportadoras, this.servicos);
 }
 
 class ConfiguracaoFreteSalvarIntegracao extends ConfiguracaoFreteEvent {

@@ -166,8 +166,66 @@ class _EmpresaPageState extends State<EmpresaPage> {
     );
   }
 
+  bool _mobile(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < SivDimensoes.breakpointMenuDrawer;
+
   Widget _conteudo(BuildContext context, EmpresaState state) {
     final acoes = _acoesDaBarra(state);
+    final mobile = _mobile(context);
+    final form = Form(
+      key: _formKey,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      child: _secaoConteudo(context, state.empresa),
+    );
+    if (mobile) {
+      return SingleChildScrollView(
+        padding: const EdgeInsets.all(SivDimensoes.gapCards),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (acoes.isNotEmpty) ...[
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  for (final a in acoes)
+                    if (a is! SizedBox) a,
+                ],
+              ),
+              const SizedBox(height: SivDimensoes.gapCards),
+            ],
+            _faixaResumo(context, state.empresa),
+            const SizedBox(height: SivDimensoes.gapCards),
+            DropdownButtonFormField<_SecaoEmpresa>(
+              key: const Key('secao_empresa_dropdown'),
+              initialValue: _secao,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Seção'),
+              items: [
+                for (final s in _SecaoEmpresa.values)
+                  DropdownMenuItem(
+                    value: s,
+                    child: Row(
+                      children: [
+                        Icon(s.icone, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(s.label, overflow: TextOverflow.ellipsis),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+              onChanged: (v) => setState(() => _secao = v ?? _secao),
+            ),
+            const SizedBox(height: SivDimensoes.gapCards),
+            form,
+          ],
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -187,15 +245,7 @@ class _EmpresaPageState extends State<EmpresaPage> {
             children: [
               SizedBox(width: 212, child: _subNav(context)),
               const SizedBox(width: SivDimensoes.gapCards),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Form(
-                    key: _formKey,
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
-                    child: _secaoConteudo(context, state.empresa),
-                  ),
-                ),
-              ),
+              Expanded(child: SingleChildScrollView(child: form)),
             ],
           ),
         ),
@@ -249,7 +299,7 @@ class _EmpresaPageState extends State<EmpresaPage> {
             ],
           ),
           const SizedBox(height: 16),
-          Row(
+          _Indicadores(
             children: [
               Expanded(
                 child: BlocBuilder<TerminaisBloc, TerminaisState>(
@@ -333,11 +383,14 @@ class _EmpresaPageState extends State<EmpresaPage> {
   Widget _subNav(BuildContext context) {
     return SivCard(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final secao in _SecaoEmpresa.values) _itemSubNav(context, secao),
-        ],
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final secao in _SecaoEmpresa.values)
+              _itemSubNav(context, secao),
+          ],
+        ),
       ),
     );
   }
@@ -384,22 +437,30 @@ class _EmpresaPageState extends State<EmpresaPage> {
   Widget _secaoConteudo(BuildContext context, Empresa? empresa) {
     switch (_secao) {
       case _SecaoEmpresa.dadosPrincipais:
+        final lateral = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _cardTerminais(context, resumido: true),
+            const SizedBox(height: SivDimensoes.gapCards),
+            _cardParametrosDeVenda(context, empresa),
+          ],
+        );
+        if (_mobile(context)) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _cardDadosPrincipais(context, empresa),
+              const SizedBox(height: SivDimensoes.gapCards),
+              lateral,
+            ],
+          );
+        }
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(child: _cardDadosPrincipais(context, empresa)),
             const SizedBox(width: SivDimensoes.gapCards),
-            SizedBox(
-              width: 380,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _cardTerminais(context, resumido: true),
-                  const SizedBox(height: SivDimensoes.gapCards),
-                  _cardParametrosDeVenda(context, empresa),
-                ],
-              ),
-            ),
+            SizedBox(width: 380, child: lateral),
           ],
         );
       case _SecaoEmpresa.contatoFiscal:
@@ -524,7 +585,7 @@ class _EmpresaPageState extends State<EmpresaPage> {
             fieldKey: const Key('nome_empresa_text_field'),
           ),
           const SizedBox(height: 14),
-          Row(
+          _Linha(
             children: [
               Expanded(
                 child: _campo(
@@ -534,7 +595,6 @@ class _EmpresaPageState extends State<EmpresaPage> {
                   fieldKey: const Key('codigo_da_empresa_text_field'),
                 ),
               ),
-              const SizedBox(width: 12),
               Expanded(
                 flex: 2,
                 child: _campo(
@@ -550,7 +610,7 @@ class _EmpresaPageState extends State<EmpresaPage> {
             ],
           ),
           const SizedBox(height: 14),
-          Row(
+          _Linha(
             children: [
               Expanded(
                 child: _campo(
@@ -567,7 +627,6 @@ class _EmpresaPageState extends State<EmpresaPage> {
                   fieldKey: const Key('cnpj_empresa'),
                 ),
               ),
-              const SizedBox(width: 12),
               Expanded(
                 child: _campo(
                   label: 'Inscrição estadual',
@@ -583,7 +642,7 @@ class _EmpresaPageState extends State<EmpresaPage> {
             ],
           ),
           const SizedBox(height: 14),
-          Row(
+          _Linha(
             children: [
               Expanded(
                 child: _campo(
@@ -597,7 +656,6 @@ class _EmpresaPageState extends State<EmpresaPage> {
                   fieldKey: const Key('email_empresa'),
                 ),
               ),
-              const SizedBox(width: 12),
               Expanded(
                 child: _campo(
                   label: 'Telefone',
@@ -730,7 +788,7 @@ class _EmpresaPageState extends State<EmpresaPage> {
             fieldKey: const Key('logradouro_empresa'),
           ),
           const SizedBox(height: 14),
-          Row(
+          _Linha(
             children: [
               Expanded(
                 child: _campo(
@@ -740,7 +798,6 @@ class _EmpresaPageState extends State<EmpresaPage> {
                   fieldKey: const Key('numero_empresa'),
                 ),
               ),
-              const SizedBox(width: 12),
               Expanded(
                 flex: 2,
                 child: _campo(
@@ -753,7 +810,7 @@ class _EmpresaPageState extends State<EmpresaPage> {
             ],
           ),
           const SizedBox(height: 14),
-          Row(
+          _Linha(
             children: [
               Expanded(
                 flex: 2,
@@ -764,7 +821,6 @@ class _EmpresaPageState extends State<EmpresaPage> {
                   fieldKey: const Key('municipio_empresa'),
                 ),
               ),
-              const SizedBox(width: 12),
               Expanded(
                 child: _dropdown<String>(
                   context,
@@ -783,7 +839,7 @@ class _EmpresaPageState extends State<EmpresaPage> {
             ],
           ),
           const SizedBox(height: 14),
-          Row(
+          _Linha(
             children: [
               Expanded(
                 child: _campo(
@@ -799,7 +855,6 @@ class _EmpresaPageState extends State<EmpresaPage> {
                   fieldKey: const Key('codigo_municipio_ibge_empresa'),
                 ),
               ),
-              const SizedBox(width: 12),
               Expanded(
                 child: _campo(
                   label: 'CEP',
@@ -997,11 +1052,69 @@ Widget _dropdown<T>(
 }) {
   return DropdownButtonFormField<T>(
     initialValue: valorInicial,
+    isExpanded: true,
     items: [
       for (final entrada in itens.entries)
-        DropdownMenuItem(value: entrada.key, child: Text(entrada.value)),
+        DropdownMenuItem(
+          value: entrada.key,
+          child: Text(entrada.value, overflow: TextOverflow.ellipsis),
+        ),
     ],
     onChanged: onChanged,
     decoration: InputDecoration(labelText: label),
   );
+}
+
+/// Campos lado a lado no desktop; empilhados (sem Expanded) no mobile.
+class _Linha extends StatelessWidget {
+  final List<Widget> children;
+  const _Linha({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.sizeOf(context).width < SivDimensoes.breakpointMenuDrawer) {
+      return Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const SizedBox(height: 14),
+            children[i] is Expanded
+                ? (children[i] as Expanded).child
+                : children[i],
+          ],
+        ],
+      );
+    }
+    return Row(
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const SizedBox(width: 12),
+          children[i],
+        ],
+      ],
+    );
+  }
+}
+
+/// Indicadores da faixa de resumo: 4 colunas no desktop, grade 2x2 no mobile.
+class _Indicadores extends StatelessWidget {
+  final List<Widget> children;
+  const _Indicadores({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    final itens = [
+      for (final c in children) c is Expanded ? c.child : c,
+    ];
+    if (MediaQuery.sizeOf(context).width < SivDimensoes.breakpointMenuDrawer) {
+      return LayoutBuilder(
+        builder: (context, c) => Wrap(
+          runSpacing: 12,
+          children: [
+            for (final i in itens) SizedBox(width: c.maxWidth / 2, child: i),
+          ],
+        ),
+      );
+    }
+    return Row(children: [for (final i in itens) Expanded(child: i)]);
+  }
 }

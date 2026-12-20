@@ -7,7 +7,9 @@ class ConfiguracaoFreteDto extends Equatable implements ConfiguracaoFrete {
   @override
   final bool ativo;
   @override
-  final List<String> transportadoras;
+  final List<Object> transportadoras;
+  @override
+  final List<int> servicos;
   @override
   final String? clientId;
   @override
@@ -19,6 +21,7 @@ class ConfiguracaoFreteDto extends Equatable implements ConfiguracaoFrete {
     this.provider,
     required this.ativo,
     this.transportadoras = const [],
+    this.servicos = const [],
     this.clientId,
     this.sandbox = true,
     this.autorizado = false,
@@ -31,8 +34,12 @@ class ConfiguracaoFreteDto extends Equatable implements ConfiguracaoFrete {
       ativo: (json['ativo'] as bool?) ?? false,
       transportadoras:
           ((config?['transportadoras'] as List<dynamic>?) ?? const [])
-              .map((e) => e.toString())
+              .map<Object>((e) => e is num ? e.toInt() : e.toString())
               .toList(),
+      servicos: ((config?['servicos'] as List<dynamic>?) ?? const [])
+          .whereType<num>()
+          .map((e) => e.toInt())
+          .toList(),
       clientId: config?['clientId'] as String?,
       sandbox: (config?['sandbox'] as bool?) ?? true,
       autorizado: config?['accessToken'] != null,
@@ -40,5 +47,5 @@ class ConfiguracaoFreteDto extends Equatable implements ConfiguracaoFrete {
   }
 
   @override
-  List<Object?> get props => [provider, ativo, transportadoras, clientId, sandbox, autorizado];
+  List<Object?> get props => [provider, ativo, transportadoras, servicos, clientId, sandbox, autorizado];
 }

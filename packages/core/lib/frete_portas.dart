@@ -20,3 +20,24 @@ abstract class PortaCotarFreteMotoboy {
     bool retorno = false,
   });
 }
+
+class AvaliacaoFreteGratis {
+  final bool gratis;
+  final double? valorMinimo;
+  final double? falta;
+
+  const AvaliacaoFreteGratis({
+    required this.gratis,
+    this.valorMinimo,
+    this.falta,
+  });
+}
+
+/// Avalia frete grátis. `canal`: balcao | pedido | ecommerce | ia.
+/// Retorna null quando a avaliação falha (a venda segue sem bloquear).
+abstract class PortaAvaliarFreteGratis {
+  Future<AvaliacaoFreteGratis?> avaliar({
+    required String canal,
+    required double valorCompra,
+  });
+}

@@ -17,24 +17,54 @@ class FreteRemoteDataSource extends RemoteDataSourceBase
   }
 
   @override
-  Future<List<String>> getTransportadoras() async {
+  Future<List<TransportadoraFrete>> getTransportadoras() async {
     final response = await get(pathParameters: {'path': '/transportadoras'});
-    return (response.body as List<dynamic>)
-        .map((j) => (j as Map<String, dynamic>)['nome'] as String)
-        .toList();
+    return (response.body as List<dynamic>).map((j) {
+      final m = j as Map<String, dynamic>;
+      return TransportadoraFrete(
+        id: (m['id'] as num).toInt(),
+        nome: m['nome'] as String,
+        servicos: ((m['servicos'] as List<dynamic>?) ?? const [])
+            .map((s) => ServicoFrete(
+                  id: ((s as Map<String, dynamic>)['id'] as num).toInt(),
+                  nome: s['nome'] as String,
+                ))
+            .toList(),
+      );
+    }).toList();
+  }
+
+  @override
+  Future<AgenciasFrete> getAgencias() async {
+    final response =
+        await get(pathParameters: {'path': '/transportadoras/agencias'});
+    final b = response.body as Map<String, dynamic>;
+    return AgenciasFrete(
+      cidade: b['cidade'] as String?,
+      uf: b['uf'] as String?,
+      porTransportadora: {
+        for (final t in (b['transportadoras'] as List<dynamic>? ?? const []))
+          ((t as Map<String, dynamic>)['id'] as num).toInt():
+              (t['agencias'] as num?)?.toInt(),
+      },
+    );
   }
 
   @override
   Future<void> salvarTransportadoras({
     required bool ativo,
-    required List<String> transportadoras,
+    required List<int> transportadoras,
+    required List<int> servicos,
   }) async {
     await post(
       pathParameters: {'path': '/configuracao'},
       body: {
         'provider': 'melhor_envio',
         'ativo': ativo,
-        'configuracao': {'transportadoras': transportadoras},
+        'configuracao': {
+          'transportadoras': transportadoras,
+          'servicos': servicos,
+        },
       },
     );
   }

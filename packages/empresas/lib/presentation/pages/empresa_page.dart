@@ -22,6 +22,7 @@ enum _SecaoEmpresa {
   configFiscal('Config. fiscal', Icons.receipt_long_outlined),
   configEntrega('Config. entrega', Icons.local_shipping_outlined),
   configFrete('Config. frete', Icons.route_outlined),
+  configMotoboy('Frete motoboy', Icons.two_wheeler_outlined),
   integracaoMeta('Integração Meta', Icons.campaign_outlined),
   integracoesPagamento('Integrações de pagamento', Icons.payments_outlined);
 
@@ -438,6 +439,14 @@ class _EmpresaPageState extends State<EmpresaPage> {
           titulo: 'Configuração de frete',
           descricao: 'Transportadoras permitidas nas cotações (Melhor Envio).',
           rota: '/configuracao_frete',
+          empresa: empresa,
+        );
+      case _SecaoEmpresa.configMotoboy:
+        return _cardAtalho(
+          context,
+          titulo: 'Frete por motoboy',
+          descricao: 'Tabelas de frete por bairro, cidade ou região e canais.',
+          rota: '/configuracao_frete_motoboy',
           empresa: empresa,
         );
       case _SecaoEmpresa.integracaoMeta:

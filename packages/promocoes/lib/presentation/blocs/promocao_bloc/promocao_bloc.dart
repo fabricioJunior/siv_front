@@ -26,6 +26,7 @@ class PromocaoBloc extends Bloc<PromocaoEvent, PromocaoState> {
   ) : super(const PromocaoState(step: PromocaoStep.inicial)) {
     on<PromocaoIniciou>(_onIniciou);
     on<PromocaoCampoAlterado>(_onCampoAlterado);
+    on<PromocaoFreteGratisAlterado>(_onFreteGratisAlterado);
     on<PromocaoSalvou>(_onSalvou);
   }
 
@@ -113,6 +114,22 @@ class PromocaoBloc extends Bloc<PromocaoEvent, PromocaoState> {
         ativa: event.ativa,
         restringirFormasPagamento: event.restringirFormasPagamento,
         formasPagamento: event.formasPagamento,
+        step: PromocaoStep.editando,
+        erro: null,
+      ),
+    );
+  }
+
+  FutureOr<void> _onFreteGratisAlterado(
+    PromocaoFreteGratisAlterado event,
+    Emitter<PromocaoState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        definirFreteGratis: true,
+        freteGratisAtivo: event.ativo,
+        // desativar não tem mínimo
+        freteGratisValorMinimo: event.ativo == false ? null : event.valorMinimo,
         step: PromocaoStep.editando,
         erro: null,
       ),
@@ -253,6 +270,8 @@ class PromocaoBloc extends Bloc<PromocaoEvent, PromocaoState> {
         ativa: state.ativa,
         restringirFormasPagamento: state.restringirFormasPagamento,
         formasPagamento: state.formasPagamento,
+        freteGratisAtivo: state.freteGratisAtivo,
+        freteGratisValorMinimo: state.freteGratisValorMinimo,
         criadoEm: state.promocao?.criadoEm,
         atualizadoEm: state.promocao?.atualizadoEm,
       );

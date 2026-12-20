@@ -205,13 +205,12 @@ class _ConfiguracaoFiscalPageState extends State<ConfiguracaoFiscalPage> {
   ) {
     final validade = _certificadoValidadeSefaz(state.config);
     if (validade != null && !_editandoCertificado) {
-      return Row(
+      return Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           const Icon(Icons.verified_outlined, color: Colors.green),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text('Certificado cadastrado — válido até ${_formatarData(validade)}'),
-          ),
+          Text('Certificado cadastrado — válido até ${_formatarData(validade)}'),
           TextButton.icon(
             onPressed: () => setState(() => _editandoCertificado = true),
             icon: const Icon(Icons.edit_outlined),

@@ -1,3 +1,4 @@
+import 'package:core/frete_portas.dart';
 import 'package:core/injecoes.dart';
 import 'package:entregas/data.dart';
 import 'package:entregas/presentation.dart';
@@ -17,9 +18,15 @@ void _remoteDataSources() {
   sl.registerFactory<IFreteRemoteDataSource>(
     () => FreteRemoteDataSource(informacoesParaRequest: sl()),
   );
+  sl.registerFactory<IFreteMotoboyRemoteDataSource>(
+    () => FreteMotoboyRemoteDataSource(informacoesParaRequest: sl()),
+  );
 }
 
 void _repositories() {
+  sl.registerFactory<IFreteMotoboyRepository>(
+    () => FreteMotoboyRepository(remoteDataSource: sl()),
+  );
   sl.registerFactory<IFreteRepository>(
     () => FreteRepository(remoteDataSource: sl()),
   );
@@ -29,6 +36,33 @@ void _repositories() {
 }
 
 void _useCases() {
+  sl.registerFactory<ListarTabelasFreteMotoboy>(
+    () => ListarTabelasFreteMotoboy(repository: sl()),
+  );
+  sl.registerFactory<ObterTabelaFreteMotoboy>(
+    () => ObterTabelaFreteMotoboy(repository: sl()),
+  );
+  sl.registerFactory<SalvarTabelaFreteMotoboy>(
+    () => SalvarTabelaFreteMotoboy(repository: sl()),
+  );
+  sl.registerFactory<ExcluirTabelaFreteMotoboy>(
+    () => ExcluirTabelaFreteMotoboy(repository: sl()),
+  );
+  sl.registerFactory<SalvarLinhaFreteMotoboy>(
+    () => SalvarLinhaFreteMotoboy(repository: sl()),
+  );
+  sl.registerFactory<ExcluirLinhaFreteMotoboy>(
+    () => ExcluirLinhaFreteMotoboy(repository: sl()),
+  );
+  sl.registerFactory<ListarCanaisFreteMotoboy>(
+    () => ListarCanaisFreteMotoboy(repository: sl()),
+  );
+  sl.registerFactory<VincularCanalFreteMotoboy>(
+    () => VincularCanalFreteMotoboy(repository: sl()),
+  );
+  sl.registerFactory<PortaCotarFreteMotoboy>(
+    () => CotarFreteMotoboy(repository: sl()),
+  );
   sl.registerFactory<RecuperarConfiguracaoFrete>(
     () => RecuperarConfiguracaoFrete(repository: sl()),
   );
@@ -68,6 +102,9 @@ void _useCases() {
 }
 
 void _presentation() {
+  sl.registerFactory<FreteMotoboyBloc>(
+    () => FreteMotoboyBloc(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+  );
   sl.registerFactory<ConfiguracaoFreteBloc>(
     () => ConfiguracaoFreteBloc(sl(), sl(), sl(), sl(), sl()),
   );

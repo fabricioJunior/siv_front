@@ -10,3 +10,4 @@ export 'domain/use_cases/listar_transportadoras_frete.dart';
 export 'domain/use_cases/salvar_transportadoras_frete.dart';
 export 'domain/use_cases/salvar_integracao_frete.dart';
 export 'domain/use_cases/obter_url_autorizacao_frete.dart';
+export 'domain/use_cases/frete_motoboy_use_cases.dart';

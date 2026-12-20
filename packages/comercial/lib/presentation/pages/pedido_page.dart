@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:comercial/presentation/widgets/rotulo_variacao.dart';
 import 'package:comercial/models.dart';
 import 'package:comercial/presentation.dart';
+import 'package:comercial/presentation/pagamento/avaliar_frete_gratis.dart';
 import 'package:comercial/presentation/pagamento/cotar_motoboy.dart';
 import 'package:comercial/presentation/pagamento/pagamento_contexto.dart';
 import 'package:comercial/presentation/pages/pedido/barra_acao_pedido.dart';
@@ -841,6 +842,7 @@ class _PedidoPageState extends State<PedidoPage> {
                       canal: 'pedido',
                       bairro: enderecoSelecionado['bairro'] as String?,
                       cidade: enderecoSelecionado['municipio'] as String?,
+                      valorCompra: bloc.state.valorTotalComDesconto,
                     );
                     if (total != null) {
                       valorController.text =
@@ -933,6 +935,7 @@ class _PedidoPageState extends State<PedidoPage> {
       canal: 'pedido',
       bairro: _enderecoBairro,
       cidade: _enderecoCidade,
+      valorCompra: context.read<PedidoBloc>().state.valorTotalComDesconto,
     );
     if (total == null || !mounted) return;
     final texto = total.toStringAsFixed(2).replaceAll('.', ',');
@@ -2376,6 +2379,25 @@ class _PedidoPageState extends State<PedidoPage> {
                     valorTaxaEntrega: value,
                   ),
                 ),
+              FreteGratisAviso(
+                canal: 'pedido',
+                valorCompra: state.valorTotalComDesconto,
+                taxaAtual: _parseValorReais(
+                        widget.idPedido != null
+                            ? state.valorTaxaEntrega ?? ''
+                            : _valorTaxaEntregaController.text) ??
+                    0,
+                emEntrega: true,
+                autoAplicar: widget.idPedido == null,
+                onZerarTaxa: () {
+                  if (widget.idPedido != null) {
+                    context.read<PedidoBloc>().add(PedidoTaxaEntregaSalva('0,00'));
+                  } else {
+                    _valorTaxaEntregaController.text = '0,00';
+                    _onCampoAlterado(context, valorTaxaEntrega: '0,00');
+                  }
+                },
+              ),
               if (widget.idPedido == null && _enderecoBairro != null)
                 Align(
                   alignment: Alignment.centerLeft,

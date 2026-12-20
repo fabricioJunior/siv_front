@@ -1,5 +1,6 @@
 import 'package:comercial/domain/models/opcoes_resgate_pontos.dart';
 import 'package:comercial/presentation/blocs/pagamentos_realizados_bloc/pagamentos_realizados_bloc.dart';
+import 'package:comercial/presentation/pagamento/avaliar_frete_gratis.dart';
 import 'package:comercial/presentation/pagamento/cotar_motoboy.dart';
 import 'package:comercial/presentation/pagamento/pagamento_contexto.dart';
 import 'package:core/bloc.dart';
@@ -493,10 +494,12 @@ class _TaxaEntregaState extends State<_TaxaEntrega> {
       canal: 'balcao',
       bairro: endereco['bairro'] as String?,
       cidade: endereco['municipio'] as String?,
+      valorCompra: widget.state.valorTotalComDesconto,
     );
     if (total == null) return;
     bloc.add(PagamentosRealizadosTaxaEntregaAlterada(
-        valorTexto: total.toStringAsFixed(2).replaceAll('.', ',')));
+        valorTexto:
+            total == 0 ? '' : total.toStringAsFixed(2).replaceAll('.', ',')));
     if (mounted) setState(() => _aberto = false);
   }
 
@@ -517,6 +520,16 @@ class _TaxaEntregaState extends State<_TaxaEntrega> {
                   () => setState(() => _aberto = !_aberto))
               : null,
         ),
+        if (widget.editavel)
+          FreteGratisAviso(
+            canal: 'balcao',
+            valorCompra: state.valorTotalComDesconto,
+            taxaAtual: state.valorTaxaEntregaAplicado,
+            emEntrega: tem || _aberto,
+            onZerarTaxa: () => bloc.add(
+              const PagamentosRealizadosTaxaEntregaAlterada(valorTexto: ''),
+            ),
+          ),
         if (_aberto && state.pessoaId != null)
           Align(
             alignment: Alignment.centerLeft,

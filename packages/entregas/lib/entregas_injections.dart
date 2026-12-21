@@ -72,6 +72,9 @@ void _useCases() {
   sl.registerFactory<SalvarConfiguracaoFreteGratis>(
     () => SalvarConfiguracaoFreteGratis(repository: sl()),
   );
+  sl.registerFactory<SimularAnuncioFreteGratis>(
+    () => SimularAnuncioFreteGratis(repository: sl(), sessao: sl()),
+  );
   sl.registerFactory<PortaAvaliarFreteGratis>(
     () => AvaliarFreteGratis(repository: sl()),
   );
@@ -123,7 +126,7 @@ void _presentation() {
   sl.registerFactory<FreteMotoboyBloc>(
     () => FreteMotoboyBloc(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
   );
-  sl.registerFactory<FreteGratisBloc>(() => FreteGratisBloc(sl(), sl()));
+  sl.registerFactory<FreteGratisBloc>(() => FreteGratisBloc(sl(), sl(), sl()));
   sl.registerFactory<ConfiguracaoFreteBloc>(
     () => ConfiguracaoFreteBloc(sl(), sl(), sl(), sl(), sl(), sl()),
   );

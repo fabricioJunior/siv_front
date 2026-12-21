@@ -8,11 +8,11 @@ class FreteGratisRemoteDataSource extends RemoteDataSourceBase
   FreteGratisRemoteDataSource({required super.informacoesParaRequest});
 
   @override
-  String get path => '/v1/frete-gratis{path}';
+  String get path => '/v1{path}';
 
   @override
   Future<List<ConfiguracaoFreteGratis>> listarConfiguracoes() async {
-    final r = await get(pathParameters: {'path': '/configuracao'});
+    final r = await get(pathParameters: {'path': '/frete-gratis/configuracao'});
     return (r.body as List)
         .map((e) => ConfiguracaoFreteGratis.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -21,7 +21,7 @@ class FreteGratisRemoteDataSource extends RemoteDataSourceBase
   @override
   Future<void> salvarConfiguracao(ConfiguracaoFreteGratis c) async {
     await put(
-      pathParameters: {'path': '/configuracao/${c.grupo}'},
+      pathParameters: {'path': '/frete-gratis/configuracao/${c.grupo}'},
       body: c.toJson(),
     );
   }
@@ -32,7 +32,7 @@ class FreteGratisRemoteDataSource extends RemoteDataSourceBase
     required double valorCompra,
   }) async {
     final r = await get(
-      pathParameters: {'path': '/avaliar'},
+      pathParameters: {'path': '/frete-gratis/avaliar'},
       queryParameters: {'canal': canal, 'valorCompra': '$valorCompra'},
     );
     final b = r.body as Map<String, dynamic>;
@@ -42,5 +42,17 @@ class FreteGratisRemoteDataSource extends RemoteDataSourceBase
       valorMinimo: n(b['valorMinimo']),
       falta: n(b['falta']),
     );
+  }
+
+  @override
+  Future<AnuncioFreteGratis> anuncio({
+    required int empresaId,
+    required String cep,
+  }) async {
+    final r = await get(
+      pathParameters: {'path': '/e-commerce/$empresaId/frete-gratis/anuncio'},
+      queryParameters: {'cep': cep},
+    );
+    return AnuncioFreteGratis.fromJson(r.body as Map<String, dynamic>);
   }
 }

@@ -272,6 +272,20 @@ class _EcommerceConfiguracaoFormularioState
                               .toList(),
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Aceitar entrega sem frete'),
+                        subtitle: const Text(
+                          'Quando ligado, o cliente pode finalizar uma compra com entrega '
+                          'mesmo sem opção de frete; o valor da entrega fica a combinar '
+                          'com a loja (taxa R\$ 0). Deixe desligado se a loja usa '
+                          'Melhor Envio ou motoboy.',
+                        ),
+                        value: state.aceitaEntregaSemFrete,
+                        onChanged: (v) =>
+                            _emitirEdicao(context, state, aceitaEntregaSemFrete: v),
+                      ),
                     ],
                   ),
                 ),
@@ -449,6 +463,7 @@ class _EcommerceConfiguracaoFormularioState
     int? tabelaDePrecoId,
     int? terminalId,
     List<int>? formasDePagamentoIds,
+    bool? aceitaEntregaSemFrete,
   }) {
     context.read<EcommerceConfiguracaoBloc>().add(
           EcommerceConfiguracaoEditou(
@@ -460,6 +475,8 @@ class _EcommerceConfiguracaoFormularioState
             tabelaDePrecoId: tabelaDePrecoId ?? state.tabelaDePrecoId,
             terminalId: terminalId ?? state.terminalId,
             formasDePagamentoIds: formasDePagamentoIds ?? state.formasDePagamentoIds,
+            aceitaEntregaSemFrete:
+                aceitaEntregaSemFrete ?? state.aceitaEntregaSemFrete,
           ),
         );
   }

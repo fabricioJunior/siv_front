@@ -18,6 +18,7 @@ abstract class Ecommerce implements Equatable {
   /// selo de contagem no card do canal simplesmente não aparece.
   int? get referenciasPublicadas;
   int? get referenciasRascunho;
+  bool get aceitaEntregaSemFrete;
 
   factory Ecommerce.create({
     int? id,
@@ -34,6 +35,7 @@ abstract class Ecommerce implements Equatable {
     DateTime? apagadoEm,
     int? referenciasPublicadas,
     int? referenciasRascunho,
+    bool aceitaEntregaSemFrete,
   }) = _EcommerceImpl;
 
   @override
@@ -55,6 +57,7 @@ abstract class Ecommerce implements Equatable {
         apagadoEm,
         referenciasPublicadas,
         referenciasRascunho,
+        aceitaEntregaSemFrete,
       ];
 }
 
@@ -87,6 +90,8 @@ class _EcommerceImpl implements Ecommerce {
   final int? referenciasPublicadas;
   @override
   final int? referenciasRascunho;
+  @override
+  final bool aceitaEntregaSemFrete;
 
   const _EcommerceImpl({
     this.id,
@@ -103,6 +108,7 @@ class _EcommerceImpl implements Ecommerce {
     this.apagadoEm,
     this.referenciasPublicadas,
     this.referenciasRascunho,
+    this.aceitaEntregaSemFrete = false,
   });
 
   @override
@@ -124,5 +130,6 @@ class _EcommerceImpl implements Ecommerce {
         apagadoEm,
         referenciasPublicadas,
         referenciasRascunho,
+        aceitaEntregaSemFrete,
       ];
 }

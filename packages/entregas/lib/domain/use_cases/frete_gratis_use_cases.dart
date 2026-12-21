@@ -1,4 +1,5 @@
 import 'package:core/frete_portas.dart';
+import 'package:core/sessao.dart';
 import 'package:entregas/domain/data/repositories/i_frete_gratis_repository.dart';
 import 'package:entregas/domain/models/frete_gratis.dart';
 
@@ -32,5 +33,21 @@ class AvaliarFreteGratis implements PortaAvaliarFreteGratis {
     } catch (_) {
       return null;
     }
+  }
+}
+
+class SimularAnuncioFreteGratis {
+  final IFreteGratisRepository _r;
+  final IAcessoGlobalSessao _sessao;
+  SimularAnuncioFreteGratis({
+    required IFreteGratisRepository repository,
+    required IAcessoGlobalSessao sessao,
+  })  : _r = repository,
+        _sessao = sessao;
+
+  Future<AnuncioFreteGratis> call(String cep) {
+    final empresaId = _sessao.empresaIdDaSessao;
+    if (empresaId == null) throw StateError('Empresa não identificada.');
+    return _r.anuncio(empresaId: empresaId, cep: cep);
   }
 }

@@ -8,4 +8,8 @@ abstract class IFreteGratisRemoteDataSource {
     required String canal,
     required double valorCompra,
   });
+  Future<AnuncioFreteGratis> anuncio({
+    required int empresaId,
+    required String cep,
+  });
 }

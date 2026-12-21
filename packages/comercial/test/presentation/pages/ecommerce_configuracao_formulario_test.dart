@@ -195,6 +195,18 @@ void main() {
     },
   );
 
+  test('validação da tolerância do frete', () {
+    expect(validarToleranciaFrete('-1'), isNotNull);
+    expect(validarToleranciaFrete('100,01'), isNotNull);
+    expect(validarToleranciaFrete('abc'), isNotNull);
+    expect(validarToleranciaFrete(''), isNull);
+    expect(interpretarToleranciaFrete(' '), 1.0);
+    expect(validarToleranciaFrete('0'), isNull);
+    expect(validarToleranciaFrete('2,50'), isNull);
+    expect(validarToleranciaFrete('100'), isNull);
+    expect(interpretarToleranciaFrete('2,5'), 2.5);
+  });
+
   testWidgets(
     'formulário de e-commerce existente mostra o botão para produtos no site',
     (tester) async {

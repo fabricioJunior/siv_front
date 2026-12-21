@@ -31,6 +31,8 @@ class EcommerceDto implements Ecommerce {
   final int? referenciasRascunho;
   @override
   final bool aceitaEntregaSemFrete;
+  @override
+  final double toleranciaFrete;
 
   const EcommerceDto({
     this.id,
@@ -48,6 +50,7 @@ class EcommerceDto implements Ecommerce {
     this.referenciasPublicadas,
     this.referenciasRascunho,
     this.aceitaEntregaSemFrete = false,
+    this.toleranciaFrete = 1.0,
   });
 
   factory EcommerceDto.fromJson(Map<String, dynamic> json) {
@@ -70,6 +73,7 @@ class EcommerceDto implements Ecommerce {
       referenciasPublicadas: _toInt(json['referenciasPublicadas']),
       referenciasRascunho: _toInt(json['referenciasRascunho']),
       aceitaEntregaSemFrete: json['aceitaEntregaSemFrete'] == true,
+      toleranciaFrete: _toDouble(json[_chaveToleranciaFrete]) ?? 1.0,
     );
   }
 
@@ -85,6 +89,7 @@ class EcommerceDto implements Ecommerce {
       if (terminalId != null) 'terminalId': terminalId,
       if (formasDePagamentoIds.isNotEmpty) 'formasDePagamentoIds': formasDePagamentoIds,
       'aceitaEntregaSemFrete': aceitaEntregaSemFrete,
+      _chaveToleranciaFrete: toleranciaFrete,
     };
   }
 
@@ -105,6 +110,7 @@ class EcommerceDto implements Ecommerce {
         referenciasPublicadas,
         referenciasRascunho,
         aceitaEntregaSemFrete,
+        toleranciaFrete,
       ];
 
   @override
@@ -112,3 +118,8 @@ class EcommerceDto implements Ecommerce {
 }
 
 int? _toInt(dynamic value) => int.tryParse(value?.toString() ?? '');
+
+double? _toDouble(dynamic value) => double.tryParse(value?.toString() ?? '');
+
+// Chave isolada: ajustar aqui se o backend usar outro nome.
+const _chaveToleranciaFrete = 'toleranciaFrete';

@@ -19,6 +19,7 @@ abstract class Ecommerce implements Equatable {
   int? get referenciasPublicadas;
   int? get referenciasRascunho;
   bool get aceitaEntregaSemFrete;
+  double get toleranciaFrete;
 
   factory Ecommerce.create({
     int? id,
@@ -36,6 +37,7 @@ abstract class Ecommerce implements Equatable {
     int? referenciasPublicadas,
     int? referenciasRascunho,
     bool aceitaEntregaSemFrete,
+    double toleranciaFrete,
   }) = _EcommerceImpl;
 
   @override
@@ -58,6 +60,7 @@ abstract class Ecommerce implements Equatable {
         referenciasPublicadas,
         referenciasRascunho,
         aceitaEntregaSemFrete,
+        toleranciaFrete,
       ];
 }
 
@@ -92,6 +95,8 @@ class _EcommerceImpl implements Ecommerce {
   final int? referenciasRascunho;
   @override
   final bool aceitaEntregaSemFrete;
+  @override
+  final double toleranciaFrete;
 
   const _EcommerceImpl({
     this.id,
@@ -109,6 +114,7 @@ class _EcommerceImpl implements Ecommerce {
     this.referenciasPublicadas,
     this.referenciasRascunho,
     this.aceitaEntregaSemFrete = false,
+    this.toleranciaFrete = 1.0,
   });
 
   @override
@@ -131,5 +137,6 @@ class _EcommerceImpl implements Ecommerce {
         referenciasPublicadas,
         referenciasRascunho,
         aceitaEntregaSemFrete,
+        toleranciaFrete,
       ];
 }

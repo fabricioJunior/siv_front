@@ -22,4 +22,11 @@ class FreteGratisRepository implements IFreteGratisRepository {
     required double valorCompra,
   }) =>
       remoteDataSource.avaliar(canal: canal, valorCompra: valorCompra);
+
+  @override
+  Future<AnuncioFreteGratis> anuncio({
+    required int empresaId,
+    required String cep,
+  }) =>
+      remoteDataSource.anuncio(empresaId: empresaId, cep: cep);
 }

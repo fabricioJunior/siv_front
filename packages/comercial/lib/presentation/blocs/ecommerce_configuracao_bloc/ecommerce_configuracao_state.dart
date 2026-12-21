@@ -11,6 +11,7 @@ class EcommerceConfiguracaoState extends Equatable {
   final int? tabelaDePrecoId;
   final int? terminalId;
   final List<int> formasDePagamentoIds;
+  final bool aceitaEntregaSemFrete;
   final String? erro;
   final EcommerceConfiguracaoStep step;
 
@@ -25,6 +26,7 @@ class EcommerceConfiguracaoState extends Equatable {
     this.tabelaDePrecoId,
     this.terminalId,
     this.formasDePagamentoIds = const [],
+    this.aceitaEntregaSemFrete = false,
     this.erro,
     required this.step,
   });
@@ -42,6 +44,7 @@ class EcommerceConfiguracaoState extends Equatable {
         tabelaDePrecoId = ecommerce.tabelaDePrecoId,
         terminalId = ecommerce.terminalId,
         formasDePagamentoIds = ecommerce.formasDePagamentoIds,
+        aceitaEntregaSemFrete = ecommerce.aceitaEntregaSemFrete,
         erro = null,
         step = step ?? EcommerceConfiguracaoStep.carregado;
 
@@ -56,6 +59,7 @@ class EcommerceConfiguracaoState extends Equatable {
     int? tabelaDePrecoId,
     int? terminalId,
     List<int>? formasDePagamentoIds,
+    bool? aceitaEntregaSemFrete,
     String? erro,
     EcommerceConfiguracaoStep? step,
   }) {
@@ -70,6 +74,7 @@ class EcommerceConfiguracaoState extends Equatable {
       tabelaDePrecoId: tabelaDePrecoId ?? this.tabelaDePrecoId,
       terminalId: terminalId ?? this.terminalId,
       formasDePagamentoIds: formasDePagamentoIds ?? this.formasDePagamentoIds,
+      aceitaEntregaSemFrete: aceitaEntregaSemFrete ?? this.aceitaEntregaSemFrete,
       erro: erro,
       step: step ?? this.step,
     );
@@ -87,6 +92,7 @@ class EcommerceConfiguracaoState extends Equatable {
         tabelaDePrecoId,
         terminalId,
         formasDePagamentoIds,
+        aceitaEntregaSemFrete,
         erro,
         step,
       ];

@@ -29,6 +29,8 @@ class EcommerceDto implements Ecommerce {
   final int? referenciasPublicadas;
   @override
   final int? referenciasRascunho;
+  @override
+  final bool aceitaEntregaSemFrete;
 
   const EcommerceDto({
     this.id,
@@ -45,6 +47,7 @@ class EcommerceDto implements Ecommerce {
     this.apagadoEm,
     this.referenciasPublicadas,
     this.referenciasRascunho,
+    this.aceitaEntregaSemFrete = false,
   });
 
   factory EcommerceDto.fromJson(Map<String, dynamic> json) {
@@ -66,6 +69,7 @@ class EcommerceDto implements Ecommerce {
       apagadoEm: DateTime.tryParse(json['apagadoEm']?.toString() ?? ''),
       referenciasPublicadas: _toInt(json['referenciasPublicadas']),
       referenciasRascunho: _toInt(json['referenciasRascunho']),
+      aceitaEntregaSemFrete: json['aceitaEntregaSemFrete'] == true,
     );
   }
 
@@ -80,6 +84,7 @@ class EcommerceDto implements Ecommerce {
       if (tabelaDePrecoId != null) 'tabelaDePrecoId': tabelaDePrecoId,
       if (terminalId != null) 'terminalId': terminalId,
       if (formasDePagamentoIds.isNotEmpty) 'formasDePagamentoIds': formasDePagamentoIds,
+      'aceitaEntregaSemFrete': aceitaEntregaSemFrete,
     };
   }
 
@@ -99,6 +104,7 @@ class EcommerceDto implements Ecommerce {
         apagadoEm,
         referenciasPublicadas,
         referenciasRascunho,
+        aceitaEntregaSemFrete,
       ];
 
   @override

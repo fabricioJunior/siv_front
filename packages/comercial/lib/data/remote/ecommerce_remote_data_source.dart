@@ -45,6 +45,7 @@ class EcommerceRemoteDataSource extends RemoteDataSourceBase
         tabelaDePrecoId: ecommerce.tabelaDePrecoId,
         terminalId: ecommerce.terminalId,
         formasDePagamentoIds: ecommerce.formasDePagamentoIds,
+        aceitaEntregaSemFrete: ecommerce.aceitaEntregaSemFrete,
       ).toJson(),
     );
     return EcommerceDto.fromJson(response.body as Map<String, dynamic>);
@@ -65,6 +66,7 @@ class EcommerceRemoteDataSource extends RemoteDataSourceBase
         tabelaDePrecoId: ecommerce.tabelaDePrecoId,
         terminalId: ecommerce.terminalId,
         formasDePagamentoIds: ecommerce.formasDePagamentoIds,
+        aceitaEntregaSemFrete: ecommerce.aceitaEntregaSemFrete,
       ).toJson(),
     );
     return EcommerceDto.fromJson(response.body as Map<String, dynamic>);

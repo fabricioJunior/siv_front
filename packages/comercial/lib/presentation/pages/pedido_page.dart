@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:comercial/presentation/widgets/rotulo_variacao.dart';
 import 'package:comercial/models.dart';
 import 'package:comercial/presentation.dart';
+import 'package:comercial/presentation/pagamento/avaliar_frete_gratis.dart';
+import 'package:comercial/presentation/pagamento/cotar_motoboy.dart';
 import 'package:comercial/presentation/pagamento/pagamento_contexto.dart';
 import 'package:comercial/presentation/pages/pedido/barra_acao_pedido.dart';
 import 'package:comercial/presentation/pages/pedido/etapa_acerto.dart';
@@ -66,6 +68,8 @@ class _PedidoPageState extends State<PedidoPage> {
   final _valorTaxaEntregaController = TextEditingController();
 
   String? _enderecoEntregaResumo;
+  String? _enderecoBairro;
+  String? _enderecoCidade;
   bool _criandoPagamento = false;
   String _criandoPagamentoTexto = '';
   // Etapa de pagamento aberta = contexto não nulo. O bloc sobrevive ao Esc.
@@ -341,6 +345,8 @@ class _PedidoPageState extends State<PedidoPage> {
 
     setState(() {
       _enderecoEntregaResumo = resumo;
+      _enderecoBairro = selecionado['bairro'] as String?;
+      _enderecoCidade = selecionado['municipio'] as String?;
     });
 
     context.read<PedidoBloc>().add(
@@ -814,14 +820,40 @@ class _PedidoPageState extends State<PedidoPage> {
       builder: (context) {
         return AlertDialog(
           title: const Text('Converter em entrega'),
-          content: TextField(
-            controller: valorController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: valorController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                ],
+                decoration: const InputDecoration(
+                    labelText: 'Valor da taxa de entrega (R\$)'),
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () async {
+                    final total = await cotarFreteMotoboy(
+                      context,
+                      canal: 'pedido',
+                      bairro: enderecoSelecionado['bairro'] as String?,
+                      cidade: enderecoSelecionado['municipio'] as String?,
+                      valorCompra: bloc.state.valorTotalComDesconto,
+                    );
+                    if (total != null) {
+                      valorController.text =
+                          total.toStringAsFixed(2).replaceAll('.', ',');
+                    }
+                  },
+                  icon: const Icon(Icons.two_wheeler_outlined),
+                  label: const Text('Cotar motoboy'),
+                ),
+              ),
             ],
-            decoration: const InputDecoration(
-                labelText: 'Valor da taxa de entrega (R\$)'),
           ),
           actions: [
             TextButton(
@@ -895,6 +927,24 @@ class _PedidoPageState extends State<PedidoPage> {
     context
         .read<PedidoBloc>()
         .add(PedidoObservacaoSalva(controller.text.trim()));
+  }
+
+  Future<void> _cotarMotoboy(BuildContext context, {bool salvar = false}) async {
+    final total = await cotarFreteMotoboy(
+      context,
+      canal: 'pedido',
+      bairro: _enderecoBairro,
+      cidade: _enderecoCidade,
+      valorCompra: context.read<PedidoBloc>().state.valorTotalComDesconto,
+    );
+    if (total == null || !mounted) return;
+    final texto = total.toStringAsFixed(2).replaceAll('.', ',');
+    if (salvar) {
+      context.read<PedidoBloc>().add(PedidoTaxaEntregaSalva(texto));
+    } else {
+      _valorTaxaEntregaController.text = texto;
+      _onCampoAlterado(context, valorTaxaEntrega: texto);
+    }
   }
 
   Future<void> _abrirEditarTaxaEntrega(
@@ -2287,6 +2337,14 @@ class _PedidoPageState extends State<PedidoPage> {
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ),
+                    if (_enderecoBairro != null)
+                      TextButton.icon(
+                        onPressed: carregando
+                            ? null
+                            : () => _cotarMotoboy(context, salvar: true),
+                        icon: const Icon(Icons.two_wheeler_outlined),
+                        label: const Text('Motoboy'),
+                      ),
                     TextButton.icon(
                       onPressed: carregando
                           ? null
@@ -2319,6 +2377,35 @@ class _PedidoPageState extends State<PedidoPage> {
                   onChanged: (value) => _onCampoAlterado(
                     context,
                     valorTaxaEntrega: value,
+                  ),
+                ),
+              FreteGratisAviso(
+                canal: 'pedido',
+                valorCompra: state.valorTotalComDesconto,
+                taxaAtual: _parseValorReais(
+                        widget.idPedido != null
+                            ? state.valorTaxaEntrega ?? ''
+                            : _valorTaxaEntregaController.text) ??
+                    0,
+                emEntrega: true,
+                autoAplicar: widget.idPedido == null,
+                onZerarTaxa: () {
+                  if (widget.idPedido != null) {
+                    context.read<PedidoBloc>().add(PedidoTaxaEntregaSalva('0,00'));
+                  } else {
+                    _valorTaxaEntregaController.text = '0,00';
+                    _onCampoAlterado(context, valorTaxaEntrega: '0,00');
+                  }
+                },
+              ),
+              if (widget.idPedido == null && _enderecoBairro != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed:
+                        carregando ? null : () => _cotarMotoboy(context),
+                    icon: const Icon(Icons.two_wheeler_outlined),
+                    label: const Text('Cotar motoboy'),
                   ),
                 ),
             ],

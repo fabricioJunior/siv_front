@@ -13,6 +13,26 @@ import 'package:financeiro/presentation/widgets/formas_de_pagamento_seletor.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+const toleranciaFretePadrao = 1.0;
+const toleranciaFreteMaxima = 100.0;
+
+/// Vazio = padrão; texto inválido = null.
+double? interpretarToleranciaFrete(String? texto) {
+  final t = (texto ?? '').trim().replaceAll(',', '.');
+  if (t.isEmpty) return toleranciaFretePadrao;
+  return double.tryParse(t);
+}
+
+String formatarToleranciaFrete(double v) => v.toStringAsFixed(2).replaceAll('.', ',');
+
+String? validarToleranciaFrete(String? texto) {
+  final v = interpretarToleranciaFrete(texto);
+  if (v == null) return 'Informe um valor válido';
+  if (v < 0) return 'O valor não pode ser negativo';
+  if (v > toleranciaFreteMaxima) return 'O valor máximo é R\$ 100,00';
+  return null;
+}
+
 /// Aciona o salvar do formulário de fora dele -- o botão primário mora na
 /// barra de título da página (5a), não dentro do painel.
 class EcommerceConfiguracaoFormularioController {
@@ -67,6 +87,8 @@ class _EcommerceConfiguracaoFormularioState
   final _subtituloController = TextEditingController();
   final _descricaoController = TextEditingController();
   final _iconeController = TextEditingController();
+  final _toleranciaController = TextEditingController();
+  bool _toleranciaPreenchida = false;
 
   late final int _empresaId;
   late final EcommerceConfiguracaoBloc _bloc;
@@ -108,6 +130,7 @@ class _EcommerceConfiguracaoFormularioState
     _subtituloController.dispose();
     _descricaoController.dispose();
     _iconeController.dispose();
+    _toleranciaController.dispose();
     _bloc.close();
     super.dispose();
   }
@@ -145,6 +168,11 @@ class _EcommerceConfiguracaoFormularioState
             }
             if (state.icone != null && _iconeController.text.isEmpty) {
               _iconeController.text = state.icone!;
+            }
+
+            if (!_toleranciaPreenchida && state.step == EcommerceConfiguracaoStep.carregado) {
+              _toleranciaPreenchida = true;
+              _toleranciaController.text = formatarToleranciaFrete(state.toleranciaFrete);
             }
 
             final abaDesign = _BlueprintBox(
@@ -270,6 +298,47 @@ class _EcommerceConfiguracaoFormularioState
                               .map((forma) => forma.id)
                               .whereType<int>()
                               .toList(),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      // Material próprio: o fundo do cartão esconderia o efeito de toque.
+                      Material(
+                        type: MaterialType.transparency,
+                        child: SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Aceitar entrega sem frete'),
+                          subtitle: const Text(
+                            'Quando ligado, o cliente pode finalizar uma compra com entrega '
+                            'mesmo sem opção de frete; o valor da entrega fica a combinar '
+                            'com a loja (taxa R\$ 0). Deixe desligado se a loja usa '
+                            'Melhor Envio ou motoboy.',
+                          ),
+                          value: state.aceitaEntregaSemFrete,
+                          onChanged: (v) =>
+                              _emitirEdicao(context, state, aceitaEntregaSemFrete: v),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _toleranciaController,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                        ],
+                        decoration: const InputDecoration(
+                          labelText: 'Tolerância do frete (R\$)',
+                          helperText:
+                              'Quanto o frete pode mudar entre o carrinho e o fechamento '
+                              'sem pedir confirmação ao cliente. Acima disso o cliente vê '
+                              'o novo valor e confirma antes de finalizar. Use 0 para '
+                              'confirmar qualquer diferença.',
+                          helperMaxLines: 5,
+                        ),
+                        validator: validarToleranciaFrete,
+                        onChanged: (v) => _emitirEdicao(
+                          context,
+                          state,
+                          toleranciaFrete: interpretarToleranciaFrete(v),
                         ),
                       ),
                     ],
@@ -449,6 +518,8 @@ class _EcommerceConfiguracaoFormularioState
     int? tabelaDePrecoId,
     int? terminalId,
     List<int>? formasDePagamentoIds,
+    bool? aceitaEntregaSemFrete,
+    double? toleranciaFrete,
   }) {
     context.read<EcommerceConfiguracaoBloc>().add(
           EcommerceConfiguracaoEditou(
@@ -460,6 +531,9 @@ class _EcommerceConfiguracaoFormularioState
             tabelaDePrecoId: tabelaDePrecoId ?? state.tabelaDePrecoId,
             terminalId: terminalId ?? state.terminalId,
             formasDePagamentoIds: formasDePagamentoIds ?? state.formasDePagamentoIds,
+            aceitaEntregaSemFrete:
+                aceitaEntregaSemFrete ?? state.aceitaEntregaSemFrete,
+            toleranciaFrete: toleranciaFrete,
           ),
         );
   }

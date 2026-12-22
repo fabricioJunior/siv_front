@@ -37,6 +37,37 @@
 <body style="margin:0;background:#1D2D3D;overflow:hidden;overscroll-behavior:none">
   <script src="flutter_bootstrap.js" async></script>
   <script>
+    // Diagnóstico: detecta quando o navegador (iOS Safari) mata a página sem aviso. Grava um sinal
+    // a cada 2 s no sessionStorage; se a página subir de novo e o sinal anterior não terminou com
+    // `pagehide`, a anterior foi morta. O app lê `window.__sivPaginaMorta` no boot e manda ao Sentry.
+    (function () {
+      try {
+        var K = 'siv_vida';
+        var ant = JSON.parse(sessionStorage.getItem(K) || 'null');
+        if (ant && !ant.saiu) {
+          ant.msDesdeUltimoSinal = Date.now() - ant.t;
+          ant.msUsandoDesdeQueVoltou = ant.voltouEm ? ant.t - ant.voltouEm : null;
+          ant.msVivaTotal = ant.t - ant.inicio;
+          window.__sivPaginaMorta = JSON.stringify(ant);
+        }
+        var e = { inicio: Date.now(), t: Date.now(), saiu: false, voltouEm: null, ocultoEm: null };
+        var grava = function () {
+          e.t = Date.now();
+          e.visivel = document.visibilityState;
+          e.rota = location.hash || location.pathname;
+          try { sessionStorage.setItem(K, JSON.stringify(e)); } catch (_) {}
+        };
+        grava();
+        setInterval(grava, 2000);
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'hidden') e.ocultoEm = Date.now(); else e.voltouEm = Date.now();
+          grava();
+        });
+        window.addEventListener('pagehide', function (ev) { if (!ev.persisted) { e.saiu = true; grava(); } });
+      } catch (_) {}
+    })();
+  </script>
+  <script>
     // iOS Safari: ao abrir/fechar teclado (modal de seletor) o navegador rola e
     // dá zoom na página e não volta. Reposiciona ao fechar o teclado.
     (function () {

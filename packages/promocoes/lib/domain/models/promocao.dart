@@ -95,6 +95,10 @@ abstract class Promocao implements Equatable {
   bool get ativa;
   bool get restringirFormasPagamento;
   List<PromocaoFormaPagamento> get formasPagamento;
+
+  /// null = herda a configuração da empresa; true = liga; false = desativa.
+  bool? get freteGratisAtivo;
+  double? get freteGratisValorMinimo;
   DateTime? get criadoEm;
   DateTime? get atualizadoEm;
 
@@ -135,6 +139,8 @@ abstract class Promocao implements Equatable {
     bool ativa,
     bool restringirFormasPagamento,
     List<PromocaoFormaPagamento> formasPagamento,
+    bool? freteGratisAtivo,
+    double? freteGratisValorMinimo,
     DateTime? criadoEm,
     DateTime? atualizadoEm,
   }) = _PromocaoImpl;
@@ -177,6 +183,8 @@ abstract class Promocao implements Equatable {
         ativa,
         restringirFormasPagamento,
         formasPagamento,
+        freteGratisAtivo,
+        freteGratisValorMinimo,
         criadoEm,
         atualizadoEm,
       ];
@@ -259,6 +267,10 @@ class _PromocaoImpl implements Promocao {
   @override
   final List<PromocaoFormaPagamento> formasPagamento;
   @override
+  final bool? freteGratisAtivo;
+  @override
+  final double? freteGratisValorMinimo;
+  @override
   final DateTime? criadoEm;
   @override
   final DateTime? atualizadoEm;
@@ -300,6 +312,8 @@ class _PromocaoImpl implements Promocao {
     this.ativa = true,
     this.restringirFormasPagamento = false,
     this.formasPagamento = const [],
+    this.freteGratisAtivo,
+    this.freteGratisValorMinimo,
     this.criadoEm,
     this.atualizadoEm,
   });
@@ -342,6 +356,8 @@ class _PromocaoImpl implements Promocao {
         ativa,
         restringirFormasPagamento,
         formasPagamento,
+        freteGratisAtivo,
+        freteGratisValorMinimo,
         criadoEm,
         atualizadoEm,
       ];

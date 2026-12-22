@@ -1,5 +1,7 @@
 import 'package:comercial/domain/models/opcoes_resgate_pontos.dart';
 import 'package:comercial/presentation/blocs/pagamentos_realizados_bloc/pagamentos_realizados_bloc.dart';
+import 'package:comercial/presentation/pagamento/avaliar_frete_gratis.dart';
+import 'package:comercial/presentation/pagamento/cotar_motoboy.dart';
 import 'package:comercial/presentation/pagamento/pagamento_contexto.dart';
 import 'package:core/bloc.dart';
 import 'package:core/presentation.dart';
@@ -480,6 +482,27 @@ class _TaxaEntrega extends StatefulWidget {
 class _TaxaEntregaState extends State<_TaxaEntrega> {
   bool _aberto = false;
 
+  Future<void> _cotarMotoboy(BuildContext context, int pessoaId) async {
+    final bloc = context.read<PagamentosRealizadosBloc>();
+    final endereco = await Navigator.of(context).pushNamed(
+      '/selecionar_endereco',
+      arguments: {'idPessoa': pessoaId, 'titulo': 'Endereço de entrega'},
+    ) as Map<String, dynamic>?;
+    if (endereco == null || !context.mounted) return;
+    final total = await cotarFreteMotoboy(
+      context,
+      canal: 'balcao',
+      bairro: endereco['bairro'] as String?,
+      cidade: endereco['municipio'] as String?,
+      valorCompra: widget.state.valorTotalComDesconto,
+    );
+    if (total == null) return;
+    bloc.add(PagamentosRealizadosTaxaEntregaAlterada(
+        valorTexto:
+            total == 0 ? '' : total.toStringAsFixed(2).replaceAll('.', ',')));
+    if (mounted) setState(() => _aberto = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
@@ -497,6 +520,25 @@ class _TaxaEntregaState extends State<_TaxaEntrega> {
                   () => setState(() => _aberto = !_aberto))
               : null,
         ),
+        if (widget.editavel)
+          FreteGratisAviso(
+            canal: 'balcao',
+            valorCompra: state.valorTotalComDesconto,
+            taxaAtual: state.valorTaxaEntregaAplicado,
+            emEntrega: tem || _aberto,
+            onZerarTaxa: () => bloc.add(
+              const PagamentosRealizadosTaxaEntregaAlterada(valorTexto: ''),
+            ),
+          ),
+        if (_aberto && state.pessoaId != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => _cotarMotoboy(context, state.pessoaId!),
+              icon: const Icon(Icons.two_wheeler_outlined),
+              label: const Text('Cotar motoboy'),
+            ),
+          ),
         if (_aberto)
           _PainelValor(
             aoFechar: widget.aoFecharPainel,

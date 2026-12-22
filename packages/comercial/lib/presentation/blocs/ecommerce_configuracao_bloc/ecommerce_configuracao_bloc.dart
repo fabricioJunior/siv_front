@@ -73,6 +73,8 @@ class EcommerceConfiguracaoBloc
         tabelaDePrecoId: event.tabelaDePrecoId,
         terminalId: event.terminalId,
         formasDePagamentoIds: event.formasDePagamentoIds,
+        aceitaEntregaSemFrete: event.aceitaEntregaSemFrete,
+        toleranciaFrete: event.toleranciaFrete,
       ),
     );
   }
@@ -107,6 +109,8 @@ class EcommerceConfiguracaoBloc
         tabelaDePrecoId: state.tabelaDePrecoId,
         terminalId: state.terminalId,
         formasDePagamentoIds: state.formasDePagamentoIds,
+        aceitaEntregaSemFrete: state.aceitaEntregaSemFrete,
+        toleranciaFrete: state.toleranciaFrete,
       );
       final salvo = await _salvarEcommerce.call(ecommerce);
       emit(

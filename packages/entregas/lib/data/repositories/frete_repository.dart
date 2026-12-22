@@ -12,17 +12,22 @@ class FreteRepository implements IFreteRepository {
       remoteDataSource.getConfiguracao();
 
   @override
-  Future<List<String>> getTransportadoras() =>
+  Future<List<TransportadoraFrete>> getTransportadoras() =>
       remoteDataSource.getTransportadoras();
+
+  @override
+  Future<AgenciasFrete> getAgencias() => remoteDataSource.getAgencias();
 
   @override
   Future<void> salvarTransportadoras({
     required bool ativo,
-    required List<String> transportadoras,
+    required List<int> transportadoras,
+    required List<int> servicos,
   }) =>
       remoteDataSource.salvarTransportadoras(
         ativo: ativo,
         transportadoras: transportadoras,
+        servicos: servicos,
       );
 
   @override

@@ -14,6 +14,7 @@ class ConfiguracaoFreteBloc
   final RecuperarConfiguracaoFrete _recuperarConfiguracao;
   final ListarTransportadorasFrete _listarTransportadoras;
   final SalvarTransportadorasFrete _salvarTransportadoras;
+  final ListarAgenciasFrete _listarAgencias;
   final SalvarIntegracaoFrete _salvarIntegracao;
   final ObterUrlAutorizacaoFrete _obterUrlAutorizacao;
 
@@ -21,6 +22,7 @@ class ConfiguracaoFreteBloc
     this._recuperarConfiguracao,
     this._listarTransportadoras,
     this._salvarTransportadoras,
+    this._listarAgencias,
     this._salvarIntegracao,
     this._obterUrlAutorizacao,
   ) : super(const ConfiguracaoFreteState.initial()) {
@@ -39,10 +41,12 @@ class ConfiguracaoFreteBloc
       final config = await _recuperarConfiguracao.call();
       final transportadoras = config.provider != null && config.ativo && config.autorizado
           ? await _listarTransportadoras.call()
-          : <String>[];
+          : <TransportadoraFrete>[];
+      final agencias = transportadoras.isEmpty ? null : await _listarAgencias.call();
       emit(state.copyWith(
         config: config,
         transportadoras: transportadoras,
+        agencias: agencias,
         step: ConfiguracaoFreteStep.sucesso,
       ));
     } catch (e, s) {
@@ -63,6 +67,7 @@ class ConfiguracaoFreteBloc
       await _salvarTransportadoras.call(
         ativo: state.config?.ativo ?? false,
         transportadoras: event.transportadoras,
+        servicos: event.servicos,
       );
       emit(state.copyWith(step: ConfiguracaoFreteStep.salvo));
     } catch (e, s) {

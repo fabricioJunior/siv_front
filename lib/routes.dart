@@ -467,6 +467,18 @@ Map<String, Widget Function(BuildContext)> routes = {
       child: const ConfiguracaoFretePage(),
     );
   },
+  '/configuracao_frete_gratis': (context) {
+    return _rotaProtegida(
+      route: '/configuracao_frete_gratis',
+      child: const ConfiguracaoFreteGratisPage(),
+    );
+  },
+  '/configuracao_frete_motoboy': (context) {
+    return _rotaProtegida(
+      route: '/configuracao_frete_motoboy',
+      child: const ConfiguracaoFreteMotoboyPage(),
+    );
+  },
   '/ecommerces': (context) {
     return _rotaProtegida(
       route: '/ecommerces',
@@ -1881,6 +1893,8 @@ const Map<String, List<String>> _componentesDaRota = {
   '/configuracao_fiscal': ['FISFM001'],
   '/configuracao_entrega': ['ENTFM001'],
   '/configuracao_frete': ['ENTFM002'],
+  '/configuracao_frete_motoboy': ['FRMFM001'],
+  '/configuracao_frete_gratis': ['FRGFM001'],
   '/integracao_meta_empresa': ['MCTFM006'],
   '/integracoes_pagamento_empresa': ['ADMFM009'],
   '/ecommerces': ['ECOFM001'],

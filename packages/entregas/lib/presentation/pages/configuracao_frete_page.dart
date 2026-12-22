@@ -14,7 +14,8 @@ class ConfiguracaoFretePage extends StatefulWidget {
 
 class _ConfiguracaoFretePageState extends State<ConfiguracaoFretePage> {
   late final ConfiguracaoFreteBloc _bloc;
-  final _marcadas = <String>{};
+  final _marcadas = <int>{};
+  final _servicosMarcados = <int>{};
   final _clientIdController = TextEditingController();
   final _clientSecretController = TextEditingController();
   bool _ativo = false;
@@ -46,7 +47,11 @@ class _ConfiguracaoFretePageState extends State<ConfiguracaoFretePage> {
             setState(() {
               _marcadas
                 ..clear()
-                ..addAll(c?.transportadoras ?? const []);
+                ..addAll(idsTransportadorasSalvas(
+                    c?.transportadoras ?? const [], state.transportadoras));
+              _servicosMarcados
+                ..clear()
+                ..addAll(c?.servicos ?? const []);
               _ativo = c?.ativo ?? false;
               _sandbox = c?.sandbox ?? true;
               _clientIdController.text = c?.clientId ?? '';
@@ -124,7 +129,9 @@ class _ConfiguracaoFretePageState extends State<ConfiguracaoFretePage> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Nenhuma marcada = todas permitidas',
+                                'Nenhuma marcada = todas permitidas. Isso filtra as '
+                                'opções de frete mostradas no checkout. Serviços '
+                                'marcados limitam as modalidades; nenhum = todas.',
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                               if (!autorizado)
@@ -134,22 +141,14 @@ class _ConfiguracaoFretePageState extends State<ConfiguracaoFretePage> {
                                     'Ative e autorize a integração acima para escolher as transportadoras.',
                                   ),
                                 ),
-                              if (autorizado)
-                                for (final nome in state.transportadoras)
-                                CheckboxListTile(
-                                  contentPadding: EdgeInsets.zero,
-                                  title: Text(nome),
-                                  value: _marcadas.contains(nome),
-                                  onChanged: (v) => setState(() => v == true
-                                      ? _marcadas.add(nome)
-                                      : _marcadas.remove(nome)),
-                                ),
+                              if (autorizado) ..._secaoTransportadoras(state),
                               const SizedBox(height: 24),
                               FilledButton(
                                 onPressed: ocupado || !autorizado
                                     ? null
                                     : () => _bloc.add(ConfiguracaoFreteSalvar(
-                                        _marcadas.toList())),
+                                        _marcadas.toList(),
+                                        _servicosMarcados.toList())),
                                 child: salvando
                                     ? const SizedBox(
                                         height: 20,
@@ -165,6 +164,57 @@ class _ConfiguracaoFretePageState extends State<ConfiguracaoFretePage> {
         },
       ),
     );
+  }
+
+  List<Widget> _secaoTransportadoras(ConfiguracaoFreteState state) {
+    final ag = state.agencias;
+    final semAgencia = [
+      for (final t in state.transportadoras)
+        if (ag != null && ag.semAgencia(t.id)) t,
+    ];
+    final marcadasSemAgencia =
+        semAgencia.where((t) => _marcadas.contains(t.id)).toList();
+    return [
+      if (semAgencia.isNotEmpty)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: marcadasSemAgencia.isEmpty
+                ? null
+                : () => setState(() => _marcadas
+                    .removeAll(marcadasSemAgencia.map((t) => t.id))),
+            icon: const Icon(Icons.location_off_outlined),
+            label: const Text('Desmarcar sem agência'),
+          ),
+        ),
+      for (final t in state.transportadoras)
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          leading: Checkbox(
+            value: _marcadas.contains(t.id),
+            onChanged: (v) => setState(() =>
+                v == true ? _marcadas.add(t.id) : _marcadas.remove(t.id)),
+          ),
+          title: Text(t.nome),
+          subtitle: ag != null && ag.semAgencia(t.id)
+              ? Text(
+                  'sem agência em ${ag.cidade ?? 'sua cidade'}',
+                  style: const TextStyle(color: Colors.orange),
+                )
+              : null,
+          children: [
+            for (final s in t.servicos)
+              CheckboxListTile(
+                contentPadding: const EdgeInsets.only(left: 32),
+                title: Text(s.nome),
+                value: _servicosMarcados.contains(s.id),
+                onChanged: (v) => setState(() => v == true
+                    ? _servicosMarcados.add(s.id)
+                    : _servicosMarcados.remove(s.id)),
+              ),
+          ],
+        ),
+    ];
   }
 
   List<Widget> _secaoIntegracao({

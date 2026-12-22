@@ -50,7 +50,8 @@ class FreteGratisRemoteDataSource extends RemoteDataSourceBase
     required String cep,
   }) async {
     final r = await get(
-      pathParameters: {'path': '/e-commerce/$empresaId/frete-gratis/anuncio'},
+      // A API usa a empresa do login; o id da empresa não é o id do e-commerce.
+      pathParameters: {'path': '/frete-gratis/simular'},
       queryParameters: {'cep': cep},
     );
     return AnuncioFreteGratis.fromJson(r.body as Map<String, dynamic>);

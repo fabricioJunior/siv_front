@@ -301,18 +301,22 @@ class _EcommerceConfiguracaoFormularioState
                         ),
                       ),
                       const SizedBox(height: 8),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('Aceitar entrega sem frete'),
-                        subtitle: const Text(
-                          'Quando ligado, o cliente pode finalizar uma compra com entrega '
-                          'mesmo sem opção de frete; o valor da entrega fica a combinar '
-                          'com a loja (taxa R\$ 0). Deixe desligado se a loja usa '
-                          'Melhor Envio ou motoboy.',
+                      // Material próprio: o fundo do cartão esconderia o efeito de toque.
+                      Material(
+                        type: MaterialType.transparency,
+                        child: SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Aceitar entrega sem frete'),
+                          subtitle: const Text(
+                            'Quando ligado, o cliente pode finalizar uma compra com entrega '
+                            'mesmo sem opção de frete; o valor da entrega fica a combinar '
+                            'com a loja (taxa R\$ 0). Deixe desligado se a loja usa '
+                            'Melhor Envio ou motoboy.',
+                          ),
+                          value: state.aceitaEntregaSemFrete,
+                          onChanged: (v) =>
+                              _emitirEdicao(context, state, aceitaEntregaSemFrete: v),
                         ),
-                        value: state.aceitaEntregaSemFrete,
-                        onChanged: (v) =>
-                            _emitirEdicao(context, state, aceitaEntregaSemFrete: v),
                       ),
                       const SizedBox(height: 8),
                       TextFormField(

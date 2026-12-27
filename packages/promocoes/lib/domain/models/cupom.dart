@@ -24,6 +24,9 @@ abstract class Cupom implements Equatable {
   bool get ativa;
   // Soma desconto com outros cupons cumulativos no checkout do site.
   bool get cumulativo;
+  // Só vale para CPF que ainda não comprou.
+  bool get somentePrimeiraCompra;
+  bool get exibirNoCheckout;
   DateTime? get criadoEm;
   DateTime? get atualizadoEm;
 
@@ -49,6 +52,8 @@ abstract class Cupom implements Equatable {
     int usosRealizados,
     bool ativa,
     bool cumulativo,
+    bool somentePrimeiraCompra,
+    bool exibirNoCheckout,
     DateTime? criadoEm,
     DateTime? atualizadoEm,
   }) = _CupomImpl;
@@ -76,6 +81,8 @@ abstract class Cupom implements Equatable {
         usosRealizados,
         ativa,
         cumulativo,
+        somentePrimeiraCompra,
+        exibirNoCheckout,
         criadoEm,
         atualizadoEm,
       ];
@@ -128,6 +135,10 @@ class _CupomImpl implements Cupom {
   @override
   final bool cumulativo;
   @override
+  final bool somentePrimeiraCompra;
+  @override
+  final bool exibirNoCheckout;
+  @override
   final DateTime? criadoEm;
   @override
   final DateTime? atualizadoEm;
@@ -154,6 +165,8 @@ class _CupomImpl implements Cupom {
     this.usosRealizados = 0,
     this.ativa = true,
     this.cumulativo = false,
+    this.somentePrimeiraCompra = false,
+    this.exibirNoCheckout = false,
     this.criadoEm,
     this.atualizadoEm,
   });
@@ -181,6 +194,8 @@ class _CupomImpl implements Cupom {
         usosRealizados,
         ativa,
         cumulativo,
+        somentePrimeiraCompra,
+        exibirNoCheckout,
         criadoEm,
         atualizadoEm,
       ];

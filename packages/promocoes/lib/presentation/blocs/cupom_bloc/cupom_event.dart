@@ -27,6 +27,8 @@ class CupomCampoAlterado extends CupomEvent {
   final int? limiteUsos;
   final bool? ativa;
   final bool? cumulativo;
+  final bool? somentePrimeiraCompra;
+  final bool? exibirNoCheckout;
   // true quando o tipoEscopo mudou -- limpa os campos do escopo anterior.
   final bool limparEscopo;
 
@@ -49,6 +51,8 @@ class CupomCampoAlterado extends CupomEvent {
     this.limiteUsos,
     this.ativa,
     this.cumulativo,
+    this.somentePrimeiraCompra,
+    this.exibirNoCheckout,
     this.limparEscopo = false,
   });
 }

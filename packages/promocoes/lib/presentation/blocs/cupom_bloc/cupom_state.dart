@@ -20,6 +20,8 @@ class CupomState extends Equatable {
   final int? limiteUsos;
   final bool ativa;
   final bool cumulativo;
+  final bool somentePrimeiraCompra;
+  final bool exibirNoCheckout;
   final Cupom? cupom;
   final String? erro;
   final CupomStep step;
@@ -44,6 +46,8 @@ class CupomState extends Equatable {
     this.limiteUsos,
     this.ativa = true,
     this.cumulativo = false,
+    this.somentePrimeiraCompra = false,
+    this.exibirNoCheckout = false,
     this.cupom,
     this.erro,
     required this.step,
@@ -69,6 +73,8 @@ class CupomState extends Equatable {
         limiteUsos = origem.limiteUsos,
         ativa = origem.ativa,
         cumulativo = origem.cumulativo,
+        somentePrimeiraCompra = origem.somentePrimeiraCompra,
+        exibirNoCheckout = origem.exibirNoCheckout,
         cupom = origem,
         erro = null,
         step = step ?? CupomStep.editando;
@@ -93,6 +99,8 @@ class CupomState extends Equatable {
     int? limiteUsos,
     bool? ativa,
     bool? cumulativo,
+    bool? somentePrimeiraCompra,
+    bool? exibirNoCheckout,
     Cupom? cupom,
     String? erro,
     CupomStep? step,
@@ -120,6 +128,8 @@ class CupomState extends Equatable {
       limiteUsos: limiteUsos ?? this.limiteUsos,
       ativa: ativa ?? this.ativa,
       cumulativo: cumulativo ?? this.cumulativo,
+      somentePrimeiraCompra: somentePrimeiraCompra ?? this.somentePrimeiraCompra,
+      exibirNoCheckout: exibirNoCheckout ?? this.exibirNoCheckout,
       cupom: cupom ?? this.cupom,
       erro: erro,
       step: step ?? this.step,
@@ -147,6 +157,8 @@ class CupomState extends Equatable {
         limiteUsos,
         ativa,
         cumulativo,
+        somentePrimeiraCompra,
+        exibirNoCheckout,
         cupom,
         erro,
         step,

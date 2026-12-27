@@ -45,6 +45,10 @@ class CupomDto implements Cupom {
   @override
   final bool cumulativo;
   @override
+  final bool somentePrimeiraCompra;
+  @override
+  final bool exibirNoCheckout;
+  @override
   final DateTime? criadoEm;
   @override
   final DateTime? atualizadoEm;
@@ -71,6 +75,8 @@ class CupomDto implements Cupom {
     this.usosRealizados = 0,
     this.ativa = true,
     this.cumulativo = false,
+    this.somentePrimeiraCompra = false,
+    this.exibirNoCheckout = false,
     this.criadoEm,
     this.atualizadoEm,
   });
@@ -102,6 +108,8 @@ class CupomDto implements Cupom {
       usosRealizados: (json['usosRealizados'] as num?)?.toInt() ?? 0,
       ativa: json['ativa'] as bool? ?? true,
       cumulativo: json['cumulativo'] as bool? ?? false,
+      somentePrimeiraCompra: json['somentePrimeiraCompra'] as bool? ?? false,
+      exibirNoCheckout: json['exibirNoCheckout'] as bool? ?? false,
       criadoEm: _parseDateTime(json['criadoEm']),
       atualizadoEm: _parseDateTime(json['atualizadoEm']),
     );
@@ -130,6 +138,8 @@ class CupomDto implements Cupom {
       usosRealizados: cupom.usosRealizados,
       ativa: cupom.ativa,
       cumulativo: cupom.cumulativo,
+      somentePrimeiraCompra: cupom.somentePrimeiraCompra,
+      exibirNoCheckout: cupom.exibirNoCheckout,
       criadoEm: cupom.criadoEm,
       atualizadoEm: cupom.atualizadoEm,
     );
@@ -159,6 +169,8 @@ class CupomDto implements Cupom {
       if (limiteUsos != null) 'limiteUsos': limiteUsos,
       'ativa': ativa,
       'cumulativo': cumulativo,
+      'somentePrimeiraCompra': somentePrimeiraCompra,
+      'exibirNoCheckout': exibirNoCheckout,
     };
   }
 
@@ -187,6 +199,8 @@ class CupomDto implements Cupom {
         usosRealizados,
         ativa,
         cumulativo,
+        somentePrimeiraCompra,
+        exibirNoCheckout,
         criadoEm,
         atualizadoEm,
       ];

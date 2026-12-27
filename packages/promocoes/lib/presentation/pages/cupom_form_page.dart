@@ -242,6 +242,38 @@ class _CupomFormPageState extends State<CupomFormPage> {
         Row(
           children: [
             Expanded(
+              child: Text(
+                'Somente na primeira compra (identificada pelo CPF)',
+                style: context.sivTextos.corpo,
+              ),
+            ),
+            Switch.adaptive(
+              value: state.somentePrimeiraCompra,
+              onChanged: (value) =>
+                  _onCampoAlterado(context, somentePrimeiraCompra: value),
+            ),
+          ],
+        ),
+        gap,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Mostrar no checkout do site para quem pode usar',
+                style: context.sivTextos.corpo,
+              ),
+            ),
+            Switch.adaptive(
+              value: state.exibirNoCheckout,
+              onChanged: (value) =>
+                  _onCampoAlterado(context, exibirNoCheckout: value),
+            ),
+          ],
+        ),
+        gap,
+        Row(
+          children: [
+            Expanded(
               child: Text('Ativo', style: context.sivTextos.corpo),
             ),
             Switch.adaptive(
@@ -292,6 +324,8 @@ class _CupomFormPageState extends State<CupomFormPage> {
     int? limiteUsos,
     bool? ativa,
     bool? cumulativo,
+    bool? somentePrimeiraCompra,
+    bool? exibirNoCheckout,
   }) {
     context.read<CupomBloc>().add(
           CupomCampoAlterado(
@@ -312,6 +346,8 @@ class _CupomFormPageState extends State<CupomFormPage> {
             limiteUsos: limiteUsos,
             ativa: ativa,
             cumulativo: cumulativo,
+            somentePrimeiraCompra: somentePrimeiraCompra,
+            exibirNoCheckout: exibirNoCheckout,
           ),
         );
   }

@@ -1907,6 +1907,11 @@ class _PedidoPageState extends State<PedidoPage> {
             sequencia: i.sequencia ?? 1,
             quantidade: 1,
           )),
+          onDesfazer: (i) => bloc.add(PedidoItemConferiu(
+            produtoId: i.produtoId!,
+            sequencia: i.sequencia ?? 1,
+            quantidade: -1,
+          )),
         ),
       IdEtapaPedido.confirmacao => EtapaConfirmacao(
           pagamentos: state.pagamentos,

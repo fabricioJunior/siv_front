@@ -1158,6 +1158,23 @@ void main() {
     expect(y2, greaterThan(y1));
   });
 
+  testWidgets('Conferir: conta `lido` (não `atendido`) e permite desfazer', (t) async {
+    final item = PedidoItem.create(
+      pedidoId: 7,
+      produtoId: 1,
+      sequencia: 1,
+      solicitado: 2,
+      atendido: 2,
+      lido: 1,
+      valorUnitario: 10,
+    );
+    await abrir(t, ecom(itens: [item]), pagar: false);
+    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('Faltam 1 peça(s).'), findsOneWidget);
+    expect(f9(t).onPressed, isNull);
+    expect(find.byKey(const Key('desfazer_1_1')), findsOneWidget);
+  });
+
   testWidgets('Assumir: tela só leitura com um único botão', (t) async {
     await abrir(t, _Repo(pedidoBase: ped(origem: 'ecommerce', func: null)), pagar: false);
     expect(find.byKey(const Key('pedido_mais_acoes')), findsNothing);

@@ -1,3 +1,4 @@
+import 'package:core/permissoes/i_permissoes_controller.dart';
 import 'package:comercial/domain/data/repositories/i_ecommerce_repository.dart';
 import 'package:comercial/models.dart';
 import 'package:comercial/presentation.dart';
@@ -49,6 +50,14 @@ class _RepositorioFake implements IEcommerceRepository {
   noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+class _Permissoes implements IPermissoesController {
+  @override
+  bool temAcesso({String? idComponente, int? grupoId}) => true;
+
+  @override
+  Future<bool> acessoPermitido({String? idComponente, int? grupoId}) async => true;
+}
+
 void main() {
   setUp(() {
     sl.reset();
@@ -60,6 +69,7 @@ void main() {
     required List<EcommerceReferenciaProduto> produtos,
   }) async {
     final repo = _RepositorioFake(produtos);
+    sl.registerSingleton<IPermissoesController>(_Permissoes());
     sl.registerFactory<EcommerceReferenciaDetalheBloc>(
       () => EcommerceReferenciaDetalheBloc(
         RecuperarProdutosDaReferenciaEcommerce(repository: repo),

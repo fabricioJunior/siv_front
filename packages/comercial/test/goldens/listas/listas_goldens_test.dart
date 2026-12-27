@@ -1,6 +1,7 @@
 @Tags(['golden'])
 library;
 
+import 'package:comercial/domain/data/repositories/i_ecommerce_links_repository.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -176,6 +177,11 @@ class _EcommerceRepo implements IEcommerceRepository {
   noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+class _LinksRepo implements IEcommerceLinksRepository {
+  @override
+  noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 /// Fontes empacotadas do core (o golden precisa da tipografia certa).
 Future<void> _carregarFontes() async {
   // O teste roda com a raiz do repo ou o pacote como diretório atual.
@@ -237,6 +243,13 @@ Future<void> _montar(
   final listas = ListarListasPersonalizadas(repository: _ListasRepo(itens, total));
   final ecommerces = _EcommerceRepo();
   sl.registerFactory(() => ListasPersonalizadasBloc(listas));
+  // A aba Links existe no menu, mas estes goldens não a abrem.
+  sl.registerFactory(
+    () => EcommerceLinksCubit(
+      RecuperarLinksEcommerce(repository: _LinksRepo()),
+      SalvarLinksEcommerce(repository: _LinksRepo()),
+    ),
+  );
   sl.registerFactory(
     () => EcommerceVitrineBloc(
       RecuperarVitrineEcommerce(repository: vitrine),

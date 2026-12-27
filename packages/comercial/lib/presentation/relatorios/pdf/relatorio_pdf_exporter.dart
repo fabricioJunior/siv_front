@@ -112,6 +112,7 @@ class RelatorioPdfExporter {
             ('Ticket médio', _fmtMoeda(dados.ticketMedio)),
             ('Qtd. vendas', '${dados.quantidadeVendas}'),
             ('Produtos vendidos', '${dados.quantidadeProdutosVendidos}'),
+            if (dados.valorFrete > 0) ('Frete cobrado', _fmtMoeda(dados.valorFrete)),
           ]),
           pw.SizedBox(height: 16),
           for (final empresa in dados.empresas) ...[

@@ -39,6 +39,9 @@ abstract class Pedido implements Equatable {
   /// Código de retirada que o backend libera ao operador por 1h após o encerramento (sem janela = null).
   String? get codigoRetiradaVisivelParaOperador;
   bool get pagamentoNaEntrega;
+  // Frete escolhido no checkout (cotação gravada no pedido); nulos sem transportadora.
+  String? get transportadora;
+  String? get modalidadeFrete;
 
   factory Pedido.create({
     int? id,
@@ -77,6 +80,8 @@ abstract class Pedido implements Equatable {
     bool exigeCodigoRetirada,
     String? codigoRetiradaVisivelParaOperador,
     bool pagamentoNaEntrega,
+    String? transportadora,
+    String? modalidadeFrete,
   }) = _PedidoImpl;
 
   @override
@@ -117,6 +122,8 @@ abstract class Pedido implements Equatable {
         exigeCodigoRetirada,
         codigoRetiradaVisivelParaOperador,
         pagamentoNaEntrega,
+        transportadora,
+        modalidadeFrete,
       ];
 
   @override
@@ -196,6 +203,10 @@ class _PedidoImpl implements Pedido {
   final String? codigoRetiradaVisivelParaOperador;
   @override
   final bool pagamentoNaEntrega;
+  @override
+  final String? transportadora;
+  @override
+  final String? modalidadeFrete;
 
   const _PedidoImpl({
     this.id,
@@ -234,6 +245,8 @@ class _PedidoImpl implements Pedido {
     this.exigeCodigoRetirada = true,
     this.codigoRetiradaVisivelParaOperador,
     this.pagamentoNaEntrega = false,
+    this.transportadora,
+    this.modalidadeFrete,
   });
 
   @override
@@ -274,8 +287,19 @@ class _PedidoImpl implements Pedido {
         exigeCodigoRetirada,
         codigoRetiradaVisivelParaOperador,
         pagamentoNaEntrega,
+        transportadora,
+        modalidadeFrete,
       ];
 
   @override
   bool? get stringify => true;
+}
+
+extension PedidoFrete on Pedido {
+  /// "Correios · SEDEX" de um pedido de entrega; null na retirada ou sem cotação.
+  String? get freteEscolhido {
+    if (modalidadeEntrega != 'entrega') return null;
+    final partes = [transportadora, modalidadeFrete].whereType<String>();
+    return partes.isEmpty ? null : partes.join(' · ');
+  }
 }

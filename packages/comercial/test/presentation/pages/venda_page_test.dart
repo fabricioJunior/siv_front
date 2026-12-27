@@ -276,8 +276,8 @@ void main() {
     await sl.reset();
   });
 
-  Future<void> abrir(WidgetTester t) async {
-    t.view.physicalSize = const Size(1400, 900);
+  Future<void> abrir(WidgetTester t, {double largura = 1400}) async {
+    t.view.physicalSize = Size(largura, 900);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final antigo = FlutterError.onError;
@@ -317,6 +317,20 @@ void main() {
     await t.sendKeyEvent(k);
     await t.pumpAndSettle();
   }
+
+  testWidgets('em tela estreita o leitor ocupa a largura toda e não perde os itens ao alargar',
+      (t) async {
+    await abrir(t, largura: 500);
+    await bipar(t, '555');
+
+    expect(t.getSize(find.byType(LeitorWidget)).width, greaterThan(450));
+    expect(find.text('Produto 555'), findsWidgets);
+
+    t.view.physicalSize = const Size(1400, 900);
+    await t.pumpAndSettle();
+
+    expect(find.text('Produto 555'), findsWidgets);
+  });
 
   testWidgets('orçamento salvo reaberto traz os produtos para a leitura', (t) async {
     _itensDoOrcamento = const [

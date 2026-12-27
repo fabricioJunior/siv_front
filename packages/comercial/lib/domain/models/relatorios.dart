@@ -38,6 +38,9 @@ abstract class RelatorioFaturamentoEmpresa {
 
 abstract class RelatorioFaturamento {
   double get total;
+
+  /// Frete cobrado no período, fora de [total] e [ticketMedio].
+  double get valorFrete;
   double get valorBrutoVendas;
   double get valorDevolucoes;
   int get quantidadeProdutosVendidos;

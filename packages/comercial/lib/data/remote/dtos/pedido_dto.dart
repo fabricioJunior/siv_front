@@ -73,6 +73,10 @@ class PedidoDto implements Pedido {
   final String? codigoRetiradaVisivelParaOperador;
   @override
   final bool pagamentoNaEntrega;
+  @override
+  final String? transportadora;
+  @override
+  final String? modalidadeFrete;
 
   const PedidoDto({
     this.id,
@@ -111,6 +115,8 @@ class PedidoDto implements Pedido {
     this.exigeCodigoRetirada = true,
     this.codigoRetiradaVisivelParaOperador,
     this.pagamentoNaEntrega = false,
+    this.transportadora,
+    this.modalidadeFrete,
   });
 
   factory PedidoDto.fromJson(Map<String, dynamic> json) {
@@ -151,6 +157,9 @@ class PedidoDto implements Pedido {
       exigeCodigoRetirada: json['exigeCodigoRetirada'] as bool? ?? true,
       codigoRetiradaVisivelParaOperador: json['codigoRetiradaVisivelParaOperador']?.toString(),
       pagamentoNaEntrega: json['pagamentoNaEntrega'] as bool? ?? false,
+      transportadora: json['freteCotacaoRaw']?['carrier']?.toString() ??
+          (json['freteProvider'] == 'motoboy' ? 'Motoboy' : null),
+      modalidadeFrete: json['freteCotacaoRaw']?['service']?.toString(),
     );
   }
 
@@ -192,6 +201,8 @@ class PedidoDto implements Pedido {
       exigeCodigoRetirada: pedido.exigeCodigoRetirada,
       codigoRetiradaVisivelParaOperador: pedido.codigoRetiradaVisivelParaOperador,
       pagamentoNaEntrega: pedido.pagamentoNaEntrega,
+      transportadora: pedido.transportadora,
+      modalidadeFrete: pedido.modalidadeFrete,
     );
   }
 

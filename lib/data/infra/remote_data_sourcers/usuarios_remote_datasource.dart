@@ -43,7 +43,7 @@ class UsuariosRemoteDatasource extends RemoteDataSourceBase
       nome: nome,
       senha: senha,
       tipo: tipo,
-      situacao: ativo ? 'ativo' : 'invativo',
+      situacao: ativo ? 'ativo' : 'bloqueado',
     );
     var response = await post(body: usuarioToPost.toJson());
 

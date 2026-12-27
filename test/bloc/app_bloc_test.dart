@@ -173,13 +173,18 @@ void main() {
       );
     },
     act: (bloc) => bloc.add(AppIniciou()),
-    expect: () => [
-      const AppState(statusAutenticacao: StatusAutenticacao.carregandoDados),
+    // Os estados do meio só narram o progresso da inicialização (texto de cada etapa).
+    expect: () => containsAllInOrder([
+      isA<AppState>().having(
+        (s) => s.statusAutenticacao,
+        'status',
+        StatusAutenticacao.carregandoDados,
+      ),
       AppState(
         statusAutenticacao: StatusAutenticacao.autenticado,
         usuarioDaSessao: usuario,
       ),
-    ],
+    ]),
   );
   blocTest(
     'emite estado status de autenticado quando recebe evento de autenticado com informações da sessão',

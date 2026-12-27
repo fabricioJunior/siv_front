@@ -1864,6 +1864,10 @@ class _PedidoPageState extends State<PedidoPage> {
               style: textos.apoio,
             ),
             Text('Taxa: ${_valorTaxaEntregaFormatado(state)}', style: textos.apoio),
+            Text('Transportadora: ${state.pedido?.transportadora ?? 'Não informada'}',
+                style: textos.apoio),
+            Text('Modalidade de frete: ${state.pedido?.modalidadeFrete ?? 'Não informada'}',
+                style: textos.apoio),
           ],
         ],
       ),
@@ -1906,6 +1910,11 @@ class _PedidoPageState extends State<PedidoPage> {
             produtoId: i.produtoId!,
             sequencia: i.sequencia ?? 1,
             quantidade: 1,
+          )),
+          onDesfazer: (i) => bloc.add(PedidoItemConferiu(
+            produtoId: i.produtoId!,
+            sequencia: i.sequencia ?? 1,
+            quantidade: -1,
           )),
         ),
       IdEtapaPedido.confirmacao => EtapaConfirmacao(
@@ -2326,16 +2335,21 @@ class _PedidoPageState extends State<PedidoPage> {
                           'Endereço #${state.enderecoEntregaId}'),
                 ),
               ),
+              if (widget.idPedido != null) ...[
+                const SizedBox(height: 8),
+                Text('Transportadora: ${state.pedido?.transportadora ?? 'Não informada'}'),
+                Text('Modalidade de frete: ${state.pedido?.modalidadeFrete ?? 'Não informada'}'),
+              ],
               const SizedBox(height: 12),
               if (widget.idPedido != null)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                // Wrap: no painel estreito os botões descem em vez de espremer o texto.
+                Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(
-                      child: Text(
-                        _valorTaxaEntregaFormatado(state),
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
+                    Text(
+                      _valorTaxaEntregaFormatado(state),
+                      style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     if (_enderecoBairro != null)
                       TextButton.icon(

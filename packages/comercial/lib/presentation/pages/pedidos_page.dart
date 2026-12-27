@@ -426,6 +426,7 @@ class _PedidosPageState extends State<PedidosPage> {
               final entrega = pedido.modalidadeEntrega == 'entrega'
                   ? 'Entrega · ${_data(pedido.previsaoDeEntrega)}'
                   : 'Retirada · ${_data(pedido.previsaoDeEntrega)}';
+              final frete = pedido.freteEscolhido;
 
               final celulas = <Widget>[
                 Text('#${pedido.id ?? '-'}', style: context.sivTextos.apoio),
@@ -452,7 +453,8 @@ class _PedidosPageState extends State<PedidosPage> {
                   situacao: _etiquetaSituacao(pedido.situacao),
                   texto: _labelSituacaoPedido(pedido.situacao),
                 ),
-                Text(entrega, style: context.sivTextos.apoio),
+                Text(frete == null ? entrega : '$entrega\n$frete',
+                    style: context.sivTextos.apoio),
                 Text(_moeda(pedido.valorTotal), style: context.sivTextos.corpo),
               ];
 
@@ -688,7 +690,13 @@ class _CardPedido extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(entrega, style: textos.apoio),
+                    Expanded(
+                      child: Text(
+                          pedido.freteEscolhido == null
+                              ? entrega
+                              : '$entrega\n${pedido.freteEscolhido}',
+                          style: textos.apoio),
+                    ),
                     Text(_moeda(pedido.valorTotal), style: textos.corpo),
                   ],
                 ),
@@ -810,6 +818,12 @@ class _PainelPedido extends StatelessWidget {
                     ? 'Entrega'
                     : 'Retirada em loja',
               ),
+              if (pedido.modalidadeEntrega == 'entrega') ...[
+                _linha(context, 'Transportadora',
+                    pedido.transportadora ?? 'Não informada'),
+                _linha(context, 'Modalidade de frete',
+                    pedido.modalidadeFrete ?? 'Não informada'),
+              ],
               _linha(
                   context, 'Pagamento', pedido.situacaoPagamento ?? 'Pendente'),
               // TODO: número/status da nota fiscal não está no model Pedido

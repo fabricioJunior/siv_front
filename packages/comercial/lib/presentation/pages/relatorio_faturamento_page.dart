@@ -159,6 +159,12 @@ class _RelatorioFaturamentoPageState extends State<RelatorioFaturamentoPage> {
                 _pecasPorVenda(
                     a.quantidadeProdutosVendidos, a.quantidadeVendas)),
       ),
+      if (d.valorFrete > 0)
+        _Kpi(
+          rotulo: 'Frete cobrado',
+          valor: _fmtMoeda(d.valorFrete),
+          variacao: a == null ? null : _variacao(d.valorFrete, a.valorFrete),
+        ),
     ];
   }
 

@@ -170,8 +170,11 @@ class RelatorioFaturamentoDto implements RelatorioFaturamento {
   final double ticketMedio;
   @override
   final List<RelatorioFaturamentoEmpresa> empresas;
+  @override
+  final double valorFrete;
 
   const RelatorioFaturamentoDto({
+    this.valorFrete = 0,
     required this.total,
     required this.valorBrutoVendas,
     required this.valorDevolucoes,
@@ -183,6 +186,7 @@ class RelatorioFaturamentoDto implements RelatorioFaturamento {
 
   factory RelatorioFaturamentoDto.fromJson(Map<String, dynamic> j) =>
       RelatorioFaturamentoDto(
+        valorFrete: (j['valorFrete'] as num?)?.toDouble() ?? 0,
         total: (j['total'] as num).toDouble(),
         valorBrutoVendas: (j['valorBrutoVendas'] as num?)?.toDouble() ?? 0,
         valorDevolucoes: (j['valorDevolucoes'] as num?)?.toDouble() ?? 0,

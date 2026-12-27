@@ -297,7 +297,14 @@ class _HomePageState extends State<HomePage> {
               runSpacing: gap,
               children: [
                 for (final card in [
-                  _indicadorCard(context, titulo: 'Vendido hoje', valor: vendidoHoje),
+                  _indicadorCard(
+                    context,
+                    titulo: 'Vendido hoje',
+                    valor: vendidoHoje,
+                    detalhe: (faturamento?.valorFrete ?? 0) > 0
+                        ? '+ ${_fmtMoeda(faturamento!.valorFrete)} de frete'
+                        : null,
+                  ),
                   _indicadorCard(context, titulo: 'Ticket médio', valor: ticketMedio),
                   _indicadorCard(context, titulo: 'Pedidos abertos', valor: pedidosAbertos),
                   _indicadorSincronizacao(context),
@@ -315,6 +322,7 @@ class _HomePageState extends State<HomePage> {
     BuildContext context, {
     required String titulo,
     required String valor,
+    String? detalhe,
   }) {
     final cores = context.sivColors;
     final textos = context.sivTextos;
@@ -327,6 +335,8 @@ class _HomePageState extends State<HomePage> {
           Text(titulo, style: textos.apoio.copyWith(color: cores.textoApoio)),
           const SizedBox(height: 6),
           Text(valor, style: textos.valor),
+          if (detalhe != null)
+            Text(detalhe, style: textos.apoio.copyWith(color: cores.textoApoio)),
         ],
       ),
     );

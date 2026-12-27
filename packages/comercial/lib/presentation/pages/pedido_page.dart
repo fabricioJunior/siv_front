@@ -1864,6 +1864,10 @@ class _PedidoPageState extends State<PedidoPage> {
               style: textos.apoio,
             ),
             Text('Taxa: ${_valorTaxaEntregaFormatado(state)}', style: textos.apoio),
+            Text('Transportadora: ${state.pedido?.transportadora ?? 'Não informada'}',
+                style: textos.apoio),
+            Text('Modalidade de frete: ${state.pedido?.modalidadeFrete ?? 'Não informada'}',
+                style: textos.apoio),
           ],
         ],
       ),
@@ -2331,6 +2335,11 @@ class _PedidoPageState extends State<PedidoPage> {
                           'Endereço #${state.enderecoEntregaId}'),
                 ),
               ),
+              if (widget.idPedido != null) ...[
+                const SizedBox(height: 8),
+                Text('Transportadora: ${state.pedido?.transportadora ?? 'Não informada'}'),
+                Text('Modalidade de frete: ${state.pedido?.modalidadeFrete ?? 'Não informada'}'),
+              ],
               const SizedBox(height: 12),
               if (widget.idPedido != null)
                 Row(

@@ -12,6 +12,8 @@ class PedidoItemDto implements PedidoItem {
   @override
   final double? atendido;
   @override
+  final double? lido;
+  @override
   final double? valorUnitario;
   @override
   final double? valorUnitDesconto;
@@ -32,6 +34,7 @@ class PedidoItemDto implements PedidoItem {
     this.sequencia,
     this.solicitado,
     this.atendido,
+    this.lido,
     this.valorUnitario,
     this.valorUnitDesconto,
     this.referenciaId,
@@ -48,6 +51,7 @@ class PedidoItemDto implements PedidoItem {
       sequencia: _toInt(json['sequencia']),
       solicitado: _toDouble(json['solicitado']),
       atendido: _toDouble(json['atendido']),
+      lido: _toDouble(json['lido']),
       valorUnitario: _toDouble(json['valorUnitario']),
       valorUnitDesconto: _toDouble(json['valorUnitDesconto']),
       referenciaId: _toInt(json['referenciaId']),
@@ -65,6 +69,7 @@ class PedidoItemDto implements PedidoItem {
         sequencia,
         solicitado,
         atendido,
+        lido,
         valorUnitario,
         valorUnitDesconto,
         referenciaId,

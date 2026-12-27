@@ -6,6 +6,8 @@ abstract class PedidoItem implements Equatable {
   int? get sequencia;
   double? get solicitado;
   double? get atendido;
+  // Peças bipadas na conferência da venda; null em API antiga (aí vale `atendido`).
+  double? get lido;
   double? get valorUnitario;
   double? get valorUnitDesconto;
   int? get referenciaId;
@@ -20,6 +22,7 @@ abstract class PedidoItem implements Equatable {
     int? sequencia,
     double? solicitado,
     double? atendido,
+    double? lido,
     double? valorUnitario,
     double? valorUnitDesconto,
     int? referenciaId,
@@ -36,6 +39,7 @@ abstract class PedidoItem implements Equatable {
         sequencia,
         solicitado,
         atendido,
+        lido,
         valorUnitario,
         valorUnitDesconto,
         referenciaId,
@@ -61,6 +65,8 @@ class _PedidoItemImpl implements PedidoItem {
   @override
   final double? atendido;
   @override
+  final double? lido;
+  @override
   final double? valorUnitario;
   @override
   final double? valorUnitDesconto;
@@ -81,6 +87,7 @@ class _PedidoItemImpl implements PedidoItem {
     this.sequencia,
     this.solicitado,
     this.atendido,
+    this.lido,
     this.valorUnitario,
     this.valorUnitDesconto,
     this.referenciaId,
@@ -97,6 +104,7 @@ class _PedidoItemImpl implements PedidoItem {
         sequencia,
         solicitado,
         atendido,
+        lido,
         valorUnitario,
         valorUnitDesconto,
         referenciaId,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:comercial/domain/models/referencia_esperada.dart';
+import 'package:comercial/domain/models/variacao_opcao.dart';
 import 'package:comercial/presentation/blocs/variacoes_produto_bloc/variacoes_produto_bloc.dart';
 import 'package:comercial/presentation/pages/pedido_entrada/componentes_entrada.dart';
 import 'package:comercial/presentation/pages/pedido_entrada/foto_ampliada_dialog.dart';
@@ -392,6 +393,20 @@ class _FolhaCoresState extends State<_FolhaCores> {
     super.dispose();
   }
 
+  Future<void> _cadastrar(String nome) async {
+    final nova = await _cadastrarVariacao(
+      context,
+      widget.bloc,
+      VariacoesCorCadastrada(nome),
+      (s) => s.cores,
+    );
+    if (nova == null || !mounted) return;
+    setState(() {
+      _sel[nova.id] = nova.nome;
+      _busca.clear();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final textos = context.sivTextos;
@@ -455,6 +470,10 @@ class _FolhaCoresState extends State<_FolhaCores> {
                           ),
                         if (state.cores.status == VariacaoStatus.carregando)
                           const Center(child: CircularProgressIndicator.adaptive()),
+                        if (state.cores.status == VariacaoStatus.falha)
+                          _botaoTentarDeNovo(widget.bloc),
+                        if (_podeCadastrar(_busca.text, state.cores))
+                          _linhaCadastrar(_busca.text.trim(), () => _cadastrar(_busca.text.trim())),
                       ],
                     );
                   },
@@ -505,6 +524,9 @@ class _FolhaTamanhosState extends State<_FolhaTamanhos> {
                     return const Center(
                       child: CircularProgressIndicator.adaptive(),
                     );
+                  }
+                  if (state.tamanhos.status == VariacaoStatus.falha) {
+                    return Center(child: _botaoTentarDeNovo(widget.bloc));
                   }
                   final numericos = state.tamanhos.itens
                       .where((t) => t.numerico)
@@ -651,6 +673,17 @@ class _FolhaEstampaState extends State<_FolhaEstampa> {
     super.dispose();
   }
 
+  Future<void> _cadastrar(String nome) async {
+    final nova = await _cadastrarVariacao(
+      context,
+      widget.bloc,
+      VariacoesEstampaCadastrada(nome),
+      (s) => s.estampas,
+    );
+    if (nova == null || !mounted) return;
+    Navigator.of(context).pop({nova.id: nova.nome});
+  }
+
   @override
   Widget build(BuildContext context) {
     final cores = context.sivColors;
@@ -719,6 +752,10 @@ class _FolhaEstampaState extends State<_FolhaEstampa> {
                           const Center(
                             child: CircularProgressIndicator.adaptive(),
                           ),
+                        if (state.estampas.status == VariacaoStatus.falha)
+                          _botaoTentarDeNovo(widget.bloc),
+                        if (_podeCadastrar(_busca.text, state.estampas))
+                          _linhaCadastrar(_busca.text.trim(), () => _cadastrar(_busca.text.trim())),
                         for (final e in filtradas)
                           InkWell(
                             key: Key('estampa_${e.id}'),
@@ -771,6 +808,42 @@ class _FolhaEstampaState extends State<_FolhaEstampa> {
 // ---------------------------------------------------------------------------
 // Widgets auxiliares compartilhados
 // ---------------------------------------------------------------------------
+
+bool _podeCadastrar(String busca, VariacaoLista<VariacaoOpcao> lista) =>
+    busca.trim().isNotEmpty &&
+    lista.status == VariacaoStatus.sucesso &&
+    !lista.itens.any((o) => normalizarBusca(o.nome) == normalizarBusca(busca.trim()));
+
+Widget _linhaCadastrar(String nome, VoidCallback onTap) => TextButton.icon(
+      key: const Key('sel_cadastrar'),
+      onPressed: onTap,
+      icon: const Icon(Icons.add),
+      label: Text('Cadastrar "$nome"'),
+    );
+
+Widget _botaoTentarDeNovo(VariacoesProdutoBloc bloc) => TextButton.icon(
+      key: const Key('sel_tentar_novamente'),
+      onPressed: () => bloc.add(const VariacoesCarregadas()),
+      icon: const Icon(Icons.refresh),
+      label: const Text('TENTAR DE NOVO'),
+    );
+
+Future<VariacaoOpcao?> _cadastrarVariacao(
+  BuildContext context,
+  VariacoesProdutoBloc bloc,
+  VariacoesProdutoEvent evento,
+  VariacaoLista<VariacaoOpcao> Function(VariacoesProdutoState) lista,
+) async {
+  bloc.add(evento);
+  final estado = await bloc.stream.firstWhere(
+    (s) => lista(s).ultimoCadastrado != null || lista(s).erro != null,
+  );
+  final resultado = lista(estado);
+  if (resultado.erro != null && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(resultado.erro!)));
+  }
+  return resultado.ultimoCadastrado;
+}
 
 Widget _cabecalho(BuildContext context, String titulo, SivTextStyles textos) {
   return Container(

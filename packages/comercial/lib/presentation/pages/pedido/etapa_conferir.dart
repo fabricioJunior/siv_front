@@ -6,25 +6,29 @@ import 'package:core/tema.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Peças ainda não lidas (solicitado − atendido, só o que falta).
+double _lidas(PedidoItem i) => i.lido ?? i.atendido ?? 0;
+
+/// Peças ainda não lidas (solicitado − lido, só o que falta).
 double pecasFaltando(List<PedidoItem> itens) => itens.fold(0, (s, i) {
-      final falta = (i.solicitado ?? 0) - (i.atendido ?? 0);
+      final falta = (i.solicitado ?? 0) - _lidas(i);
       return s + (falta > 0 ? falta : 0);
     });
 
 /// Etapa Conferir (e-commerce): leitor sempre focado; pendentes no topo, conferidos descem e
-/// esmaecem. ↑↓ escolhem a linha e `+` conta uma peça nela (sem leitor). Peça fora do pedido:
-/// o backend recusa (erro sonoro na tela) e nada soma.
+/// esmaecem. ↑↓ escolhem a linha, `+` conta uma peça nela (sem leitor) e `−` desfaz uma leitura.
+/// Peça fora do pedido ou além da quantidade: o backend recusa (erro sonoro na tela) e nada soma.
 class EtapaConferir extends StatefulWidget {
   final List<PedidoItem> itens;
   final void Function(String codigoBarras) onLeitura;
   final void Function(PedidoItem item) onContar;
+  final void Function(PedidoItem item) onDesfazer;
 
   const EtapaConferir({
     super.key,
     required this.itens,
     required this.onLeitura,
     required this.onContar,
+    required this.onDesfazer,
   });
 
   @override
@@ -50,7 +54,7 @@ class _EtapaConferirState extends State<EtapaConferir> {
     super.dispose();
   }
 
-  bool _lido(PedidoItem i) => (i.atendido ?? 0) >= (i.solicitado ?? 0);
+  bool _lido(PedidoItem i) => _lidas(i) >= (i.solicitado ?? 0);
 
   List<PedidoItem> get _ordenados {
     final l = List.of(widget.itens);
@@ -75,6 +79,9 @@ class _EtapaConferirState extends State<EtapaConferir> {
       setState(() => _sel = (sel - 1).clamp(0, lista.length - 1));
     } else if (e.character == '+' || k == LogicalKeyboardKey.numpadAdd) {
       widget.onContar(lista[sel]);
+    } else if (k == LogicalKeyboardKey.numpadSubtract) {
+      // Só o teclado numérico: '-' digitado pode ser parte de um código bipado.
+      if (_lidas(lista[sel]) > 0) widget.onDesfazer(lista[sel]);
     } else {
       return KeyEventResult.ignored;
     }
@@ -155,10 +162,18 @@ class _EtapaConferirState extends State<EtapaConferir> {
                             ),
                           ),
                           Text(
-                            '${(lista[i].atendido ?? 0).toStringAsFixed(0)}/'
+                            '${_lidas(lista[i]).toStringAsFixed(0)}/'
                             '${(lista[i].solicitado ?? 0).toStringAsFixed(0)}',
                             style: textos.valor.copyWith(fontSize: 16),
                           ),
+                          if (_lidas(lista[i]) > 0)
+                            IconButton(
+                              key: Key('desfazer_${lista[i].produtoId}_${lista[i].sequencia}'),
+                              tooltip: 'Desfazer uma leitura',
+                              visualDensity: VisualDensity.compact,
+                              icon: const Icon(Icons.remove_circle_outline, size: 18),
+                              onPressed: () => widget.onDesfazer(lista[i]),
+                            ),
                         ],
                       ),
                     ),

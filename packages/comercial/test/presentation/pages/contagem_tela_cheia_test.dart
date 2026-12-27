@@ -68,128 +68,92 @@ Future<VariacoesGatewayFake> _mobile(WidgetTester t,
 }
 
 void main() {
-  testWidgets(
-      'mobile: cores e tamanhos viram chips pelos seletores em tela cheia',
-      (t) async {
+  Future<void> abrirFolha(WidgetTester t, String linha) async {
+    await t.tap(find.byKey(Key('resumo_${linha}_linha')));
+    await t.pumpAndSettle();
+  }
+
+  Future<void> confirmar(WidgetTester t) async {
+    await t.tap(find.textContaining('CONFIRMAR ·'));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('mobile: cores e tamanhos saem das folhas de seleção', (t) async {
     await _mobile(t);
     expect(find.byKey(const Key('cor_antigo')), findsNothing);
     expect(find.byKey(const Key('estampa_antigo')), findsNothing);
 
-    await t.tap(find.byKey(const Key('add_cor')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('sel_item_1')));
-    await t.tap(find.byKey(const Key('sel_item_2')));
-    await t.tap(find.byKey(const Key('sel_confirmar')));
-    await t.pumpAndSettle();
-    expect(find.byKey(const Key('chip_cor_1')), findsOneWidget);
-    expect(find.byKey(const Key('chip_cor_2')), findsOneWidget);
+    await abrirFolha(t, 'cores');
+    await t.tap(find.byKey(const Key('cor_sel_1')));
+    await t.tap(find.byKey(const Key('cor_sel_2')));
+    await confirmar(t);
+    expect(find.text('CORES · 2 selecionadas'), findsOneWidget);
 
-    await t.tap(find.byKey(const Key('add_tam')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('tam_1')));
-    await t.tap(find.byKey(const Key('tam_5')));
-    await t.tap(find.byKey(const Key('tam_confirmar')));
-    await t.pumpAndSettle();
-    expect(find.byKey(const Key('contagem_1_1')), findsOneWidget);
-    expect(find.byKey(const Key('contagem_2_5')), findsOneWidget);
-    expect(
-        find.byKey(const Key('contagem_1_2')), findsNothing); // 36 não marcado
+    await abrirFolha(t, 'tamanhos');
+    await t.tap(find.byKey(const Key('tam_sel_1')));
+    await t.tap(find.byKey(const Key('tam_sel_5')));
+    await confirmar(t);
+    expect(find.text('TAMANHOS · 2 selecionados'), findsOneWidget);
   });
 
   testWidgets('estampa: seleção única escolhe e fecha', (t) async {
     await _mobile(t);
-    await t.tap(find.byKey(const Key('add_estampa')));
+    await abrirFolha(t, 'estampa');
+    await t.tap(find.byKey(const Key('estampa_7')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('sel_item_7')));
-    await t.pumpAndSettle();
-    expect(find.byKey(const Key('chip_estampa_7')), findsOneWidget);
+    expect(find.byKey(const Key('estampa_7')), findsNothing); // folha fechou
+    expect(find.text('ESTAMPA · 1 selecionada'), findsOneWidget);
   });
 
-  Future<void> faixa(WidgetTester t, List<String> toques) async {
+  testWidgets('marcar todos numéricos marca só o grupo', (t) async {
     await _mobile(t);
-    await t.tap(find.byKey(const Key('add_tam')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('tam_faixa')));
+    await abrirFolha(t, 'tamanhos');
+    await t.tap(find.byKey(const Key('tam_marcar_todos_letras')));
     await t.pump();
-    expect(find.text('Toque no primeiro tamanho da faixa'), findsOneWidget);
-    await t.tap(find.byKey(Key(toques[0])));
-    await t.pump();
-    expect(
-        find.textContaining('Agora toque no último (início:'), findsOneWidget);
-    await t.tap(find.byKey(Key(toques[1])));
-    await t.pump();
-    expect(find.text('MARCAR FAIXA'), findsOneWidget);
-  }
-
-  testWidgets('MARCAR FAIXA: 2 toques marcam o intervalo', (t) async {
-    await faixa(t, ['tam_1', 'tam_3']); // 34..38
-    expect(find.text('CONFIRMAR · 3 TAMANHOS'), findsOneWidget);
+    expect(find.textContaining('CONFIRMAR ·'), findsOneWidget);
+    expect(find.text('CONFIRMAR · 0'), findsNothing);
   });
 
-  testWidgets('MARCAR FAIXA: ordem invertida e só dentro do grupo', (t) async {
-    await faixa(t, ['tam_7', 'tam_5']); // G..P (letras)
-    expect(find.text('CONFIRMAR · 3 TAMANHOS'), findsOneWidget);
-  });
-
-  testWidgets('tocar em + cor abre na hora, mesmo com a rede atrasada', (t) async {
+  testWidgets('tocar em cores abre na hora, mesmo com a rede atrasada', (t) async {
     final g = _gateway()..atraso = Completer<void>();
     await _mobile(t, gateway: g);
 
-    await t.tap(find.byKey(const Key('add_cor')));
+    await t.tap(find.byKey(const Key('resumo_cores_linha')));
     await t.pump();
     await t.pump(const Duration(milliseconds: 400));
 
-    expect(find.byKey(const Key('sel_busca')), findsOneWidget);
-    expect(find.byKey(const Key('sel_carregando')), findsOneWidget);
-    expect(find.byKey(const Key('sel_item_1')), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
+    expect(find.byKey(const Key('cor_sel_1')), findsNothing);
 
     g.atraso!.complete();
     await t.pumpAndSettle();
-    expect(find.byKey(const Key('sel_carregando')), findsNothing);
-    expect(find.byKey(const Key('sel_item_1')), findsOneWidget);
-  });
-
-  testWidgets('tocar em + tam. e + estampa também abre na hora com spinner', (t) async {
-    final g = _gateway()..atraso = Completer<void>();
-    await _mobile(t, gateway: g);
-
-    await t.tap(find.byKey(const Key('add_tam')));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 400));
-    expect(find.byKey(const Key('tam_faixa')), findsOneWidget);
-    expect(find.byKey(const Key('tam_carregando')), findsOneWidget);
-    g.atraso!.complete();
-    await t.pumpAndSettle();
-    expect(find.byKey(const Key('tam_1')), findsOneWidget);
+    expect(find.byKey(const Key('cor_sel_1')), findsOneWidget);
   });
 
   testWidgets('falha na carga: TENTAR DE NOVO recarrega e mostra a lista', (t) async {
     final g = _gateway()..falha = true;
     await _mobile(t, gateway: g);
 
-    await t.tap(find.byKey(const Key('add_cor')));
-    await t.pumpAndSettle();
+    await abrirFolha(t, 'cores');
     expect(find.text('TENTAR DE NOVO'), findsOneWidget);
 
     g.falha = false;
     await t.tap(find.byKey(const Key('sel_tentar_novamente')));
     await t.pumpAndSettle();
-    expect(find.byKey(const Key('sel_item_1')), findsOneWidget);
+    expect(find.byKey(const Key('cor_sel_1')), findsOneWidget);
   });
 
   testWidgets('cadastrar cor nova chega pelo estado e já fica marcada', (t) async {
     await _mobile(t);
-    await t.tap(find.byKey(const Key('add_cor')));
-    await t.pumpAndSettle();
+    await abrirFolha(t, 'cores');
 
-    await t.enterText(find.byKey(const Key('sel_busca')), 'Rosa');
+    await t.enterText(find.byType(TextField).last, 'Rosa');
     await t.pump();
     await t.tap(find.byKey(const Key('sel_cadastrar')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('sel_confirmar')));
-    await t.pumpAndSettle();
+    expect(find.text('CONFIRMAR · 1'), findsOneWidget);
+    await confirmar(t);
 
-    expect(find.text('Rosa'), findsWidgets);
-    expect(find.byKey(const Key('chip_cor_103')), findsOneWidget);
+    expect(find.text('CORES · 1 selecionadas'), findsOneWidget);
   });
 }

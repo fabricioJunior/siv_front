@@ -522,42 +522,35 @@ class _VendaPageState extends State<VendaPage> {
                     ),
                   ),
                   Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: LeitorWidget(
-                            controller: _leitorController,
-                            dataSource: sl<ILeitorDataDatasource>(),
-                            controlarQuantidade: true,
-                            tabelaDePrecoId: state.tabelaDePrecoId,
-                            aceitarApenasProdutosComPreco: true,
-                            buscaDataSource: sl<ILeitorBuscaDataDatasource>(),
-                            campoCodigoHint:
-                                'Bipe ou informe o código do produto',
-                            nomeTabelaDePreco:
-                                state.tabelaDePrecoSelecionada?.nome,
-                            produtosPreCarregados:
-                                state.orcamentoItensPreCarregados.isEmpty
-                                ? null
-                                : [
-                                    for (final item
-                                        in state.orcamentoItensPreCarregados)
-                                      ProdutosPreCarregado(
-                                        id: item.produtoId,
-                                        quantidade: item.quantidade,
-                                      ),
-                                  ],
-                          ),
-                        ),
-                        const SizedBox(width: SivDimensoes.gapCards),
-                        SizedBox(
-                          width: 396,
-                          child: SingleChildScrollView(
-                            child: _buildPainelDireito(context, state),
-                          ),
-                        ),
-                      ],
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final leitor = _buildLeitor(state);
+                        final painel = _buildPainelDireito(context, state);
+                        // Em tela estreita o painel fixo esmagava o leitor: empilha.
+                        if (constraints.maxWidth < 760) {
+                          return SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                leitor,
+                                const SizedBox(height: SivDimensoes.gapCards),
+                                painel,
+                              ],
+                            ),
+                          );
+                        }
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(child: leitor),
+                            const SizedBox(width: SivDimensoes.gapCards),
+                            SizedBox(
+                              width: 396,
+                              child: SingleChildScrollView(child: painel),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -566,6 +559,36 @@ class _VendaPageState extends State<VendaPage> {
           ),
         ),
       ),
+    );
+  }
+
+  // A chave mantém os itens bipados quando o layout troca entre lado a lado e empilhado.
+  final _leitorKey = GlobalKey();
+
+  Widget _buildLeitor(VendaState state) {
+    return LeitorWidget(
+      key: _leitorKey,
+      controller: _leitorController,
+      dataSource: sl<ILeitorDataDatasource>(),
+      controlarQuantidade: true,
+      tabelaDePrecoId: state.tabelaDePrecoId,
+      aceitarApenasProdutosComPreco: true,
+      buscaDataSource: sl<ILeitorBuscaDataDatasource>(),
+      campoCodigoHint:
+          'Bipe ou informe o código do produto',
+      nomeTabelaDePreco:
+          state.tabelaDePrecoSelecionada?.nome,
+      produtosPreCarregados:
+          state.orcamentoItensPreCarregados.isEmpty
+          ? null
+          : [
+              for (final item
+                  in state.orcamentoItensPreCarregados)
+                ProdutosPreCarregado(
+                  id: item.produtoId,
+                  quantidade: item.quantidade,
+                ),
+            ],
     );
   }
 

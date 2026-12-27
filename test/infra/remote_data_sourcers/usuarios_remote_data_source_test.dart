@@ -40,7 +40,9 @@ void main() {
 
       var result = await usuariosRemoteDatasource.getUsuarios();
 
-      expect(result, [usuario.toDto()]);
+      // o DTO remoto não sobrescreve ==, então compara os campos.
+      List<Object?> campos(Usuario u) => [u.id, u.login, u.nome, u.tipo, u.ativo];
+      expect(result.map(campos), [campos(usuario)]);
     });
   });
 }

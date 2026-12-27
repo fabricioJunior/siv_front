@@ -299,10 +299,19 @@ void main() {
           tamanhoSeletor: escolhe('tamanho', 2),
           buscarReferenciasParecidas: (nome) async => [
             const ReferenciaParecida(id: 41390, nome: 'Body Renda Floral'),
+            const ReferenciaParecida(id: 77, nome: 'Vestido Luna'),
           ],
         ),
       ),
     );
+    await tester.pumpAndSettle();
+  }
+
+  // A referência da contagem vem da folha de busca (vale em qualquer largura).
+  Future<void> escolherReferencia(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('resumo_referencia_linha')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('referencia_77')));
     await tester.pumpAndSettle();
   }
 
@@ -368,7 +377,7 @@ void main() {
       isNull,
     );
 
-    await tester.tap(find.byKey(const Key('escolher_referencia')));
+    await escolherReferencia(tester);
     await tester.tap(find.byKey(const Key('escolher_cor')));
     await tester.tap(find.byKey(const Key('escolher_tamanho')));
     await tester.pumpAndSettle();
@@ -435,7 +444,7 @@ void main() {
     await abrir(tester);
     await tester.tap(find.byKey(const Key('entrada_vazio_contar_ref')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('escolher_referencia')));
+    await escolherReferencia(tester);
     await tester.tap(find.byKey(const Key('escolher_cor')));
     await tester.tap(find.byKey(const Key('escolher_tamanho')));
     await tester.pumpAndSettle();

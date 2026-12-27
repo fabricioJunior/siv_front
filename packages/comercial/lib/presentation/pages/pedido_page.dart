@@ -2342,14 +2342,14 @@ class _PedidoPageState extends State<PedidoPage> {
               ],
               const SizedBox(height: 12),
               if (widget.idPedido != null)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                // Wrap: no painel estreito os botões descem em vez de espremer o texto.
+                Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(
-                      child: Text(
-                        _valorTaxaEntregaFormatado(state),
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
+                    Text(
+                      _valorTaxaEntregaFormatado(state),
+                      style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     if (_enderecoBairro != null)
                       TextButton.icon(

@@ -55,6 +55,7 @@ void main() {
         codigoMunicipioIbge: empresa.codigoMunicipioIbge,
         municipio: empresa.municipio,
         cep: empresa.cep,
+        exigeClienteNaVenda: false,
       ),
     ),
     expect: () => [

@@ -211,7 +211,7 @@ void main() {
     await _naGrade(t);
     expect(find.text('COM REFERÊNCIA'), findsOneWidget);
     expect(find.byKey(const Key('rodape_acao_entrada')), findsOneWidget);
-    expect(find.byKey(const Key('add_cor')), findsOneWidget);
+    expect(find.byKey(const Key('resumo_cores_linha')), findsOneWidget);
     expect(find.byKey(const Key('resumo_seletores')), findsNothing);
     expect(find.byKey(const Key('painel_total_cabecalho')), findsNothing);
 
@@ -220,7 +220,7 @@ void main() {
     expect(find.text('COM REFERÊNCIA'), findsNothing);
     expect(find.text('SEM REFERÊNCIA'), findsNothing);
     expect(find.byKey(const Key('rodape_acao_entrada')), findsNothing);
-    expect(find.byKey(const Key('add_cor')), findsNothing);
+    expect(find.byKey(const Key('resumo_cores_linha')), findsNothing);
     expect(find.text('3 cores'), findsOneWidget);
     expect(find.text('8 tamanhos'), findsOneWidget);
     expect(
@@ -237,7 +237,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('COM REFERÊNCIA'), findsOneWidget);
     expect(find.byKey(const Key('rodape_acao_entrada')), findsOneWidget);
-    expect(find.byKey(const Key('add_cor')), findsOneWidget);
+    expect(find.byKey(const Key('resumo_cores_linha')), findsOneWidget);
     expect(find.byKey(const Key('resumo_seletores')), findsNothing);
   });
 

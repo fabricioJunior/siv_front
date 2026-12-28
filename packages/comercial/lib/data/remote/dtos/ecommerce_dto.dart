@@ -34,6 +34,9 @@ class EcommerceDto implements Ecommerce {
   @override
   final double toleranciaFrete;
 
+  @override
+  final String ordenacaoPadrao;
+
   const EcommerceDto({
     this.id,
     required this.empresaId,
@@ -51,6 +54,7 @@ class EcommerceDto implements Ecommerce {
     this.referenciasRascunho,
     this.aceitaEntregaSemFrete = false,
     this.toleranciaFrete = 1.0,
+    this.ordenacaoPadrao = 'padrao',
   });
 
   factory EcommerceDto.fromJson(Map<String, dynamic> json) {
@@ -74,6 +78,7 @@ class EcommerceDto implements Ecommerce {
       referenciasRascunho: _toInt(json['referenciasRascunho']),
       aceitaEntregaSemFrete: json['aceitaEntregaSemFrete'] == true,
       toleranciaFrete: _toDouble(json[_chaveToleranciaFrete]) ?? 1.0,
+      ordenacaoPadrao: json['ordenacaoPadrao'] as String? ?? 'padrao',
     );
   }
 
@@ -90,6 +95,7 @@ class EcommerceDto implements Ecommerce {
       if (formasDePagamentoIds.isNotEmpty) 'formasDePagamentoIds': formasDePagamentoIds,
       'aceitaEntregaSemFrete': aceitaEntregaSemFrete,
       _chaveToleranciaFrete: toleranciaFrete,
+      'ordenacaoPadrao': ordenacaoPadrao,
     };
   }
 
@@ -111,6 +117,7 @@ class EcommerceDto implements Ecommerce {
         referenciasRascunho,
         aceitaEntregaSemFrete,
         toleranciaFrete,
+        ordenacaoPadrao,
       ];
 
   @override

@@ -31,6 +31,7 @@ class EcommerceConfiguracaoEditou extends EcommerceConfiguracaoEvent {
   final List<int>? formasDePagamentoIds;
   final bool? aceitaEntregaSemFrete;
   final double? toleranciaFrete;
+  final String? ordenacaoPadrao;
 
   const EcommerceConfiguracaoEditou({
     this.titulo,
@@ -43,6 +44,7 @@ class EcommerceConfiguracaoEditou extends EcommerceConfiguracaoEvent {
     this.formasDePagamentoIds,
     this.aceitaEntregaSemFrete,
     this.toleranciaFrete,
+    this.ordenacaoPadrao,
   });
 
   @override
@@ -57,6 +59,7 @@ class EcommerceConfiguracaoEditou extends EcommerceConfiguracaoEvent {
         formasDePagamentoIds,
         aceitaEntregaSemFrete,
         toleranciaFrete,
+        ordenacaoPadrao,
       ];
 }
 

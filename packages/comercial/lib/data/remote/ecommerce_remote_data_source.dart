@@ -47,6 +47,7 @@ class EcommerceRemoteDataSource extends RemoteDataSourceBase
         formasDePagamentoIds: ecommerce.formasDePagamentoIds,
         aceitaEntregaSemFrete: ecommerce.aceitaEntregaSemFrete,
         toleranciaFrete: ecommerce.toleranciaFrete,
+        ordenacaoPadrao: ecommerce.ordenacaoPadrao,
       ).toJson(),
     );
     return EcommerceDto.fromJson(response.body as Map<String, dynamic>);
@@ -69,6 +70,7 @@ class EcommerceRemoteDataSource extends RemoteDataSourceBase
         formasDePagamentoIds: ecommerce.formasDePagamentoIds,
         aceitaEntregaSemFrete: ecommerce.aceitaEntregaSemFrete,
         toleranciaFrete: ecommerce.toleranciaFrete,
+        ordenacaoPadrao: ecommerce.ordenacaoPadrao,
       ).toJson(),
     );
     return EcommerceDto.fromJson(response.body as Map<String, dynamic>);

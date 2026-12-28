@@ -75,6 +75,7 @@ class EcommerceConfiguracaoBloc
         formasDePagamentoIds: event.formasDePagamentoIds,
         aceitaEntregaSemFrete: event.aceitaEntregaSemFrete,
         toleranciaFrete: event.toleranciaFrete,
+        ordenacaoPadrao: event.ordenacaoPadrao,
       ),
     );
   }
@@ -111,6 +112,7 @@ class EcommerceConfiguracaoBloc
         formasDePagamentoIds: state.formasDePagamentoIds,
         aceitaEntregaSemFrete: state.aceitaEntregaSemFrete,
         toleranciaFrete: state.toleranciaFrete,
+        ordenacaoPadrao: state.ordenacaoPadrao,
       );
       final salvo = await _salvarEcommerce.call(ecommerce);
       emit(

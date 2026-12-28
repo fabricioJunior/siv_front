@@ -319,6 +319,24 @@ class _EcommerceConfiguracaoFormularioState
                         ),
                       ),
                       const SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        initialValue: state.ordenacaoPadrao,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Ordenação padrão dos produtos',
+                          helperText: 'O visitante do site pode trocar.',
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: 'padrao', child: Text('Ordem da lista')),
+                          DropdownMenuItem(value: 'nome', child: Text('Nome (A–Z)')),
+                          DropdownMenuItem(value: 'menor_preco', child: Text('Menor preço')),
+                          DropdownMenuItem(value: 'maior_preco', child: Text('Maior preço')),
+                          DropdownMenuItem(value: 'lancamento', child: Text('Lançamentos')),
+                        ],
+                        onChanged: (v) =>
+                            _emitirEdicao(context, state, ordenacaoPadrao: v),
+                      ),
+                      const SizedBox(height: 8),
                       TextFormField(
                         controller: _toleranciaController,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -520,6 +538,7 @@ class _EcommerceConfiguracaoFormularioState
     List<int>? formasDePagamentoIds,
     bool? aceitaEntregaSemFrete,
     double? toleranciaFrete,
+    String? ordenacaoPadrao,
   }) {
     context.read<EcommerceConfiguracaoBloc>().add(
           EcommerceConfiguracaoEditou(
@@ -534,6 +553,7 @@ class _EcommerceConfiguracaoFormularioState
             aceitaEntregaSemFrete:
                 aceitaEntregaSemFrete ?? state.aceitaEntregaSemFrete,
             toleranciaFrete: toleranciaFrete,
+            ordenacaoPadrao: ordenacaoPadrao ?? state.ordenacaoPadrao,
           ),
         );
   }

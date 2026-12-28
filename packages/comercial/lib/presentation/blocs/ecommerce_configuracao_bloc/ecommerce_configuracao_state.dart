@@ -13,6 +13,7 @@ class EcommerceConfiguracaoState extends Equatable {
   final List<int> formasDePagamentoIds;
   final bool aceitaEntregaSemFrete;
   final double toleranciaFrete;
+  final String ordenacaoPadrao;
   final String? erro;
   final EcommerceConfiguracaoStep step;
 
@@ -29,6 +30,7 @@ class EcommerceConfiguracaoState extends Equatable {
     this.formasDePagamentoIds = const [],
     this.aceitaEntregaSemFrete = false,
     this.toleranciaFrete = 1.0,
+    this.ordenacaoPadrao = 'padrao',
     this.erro,
     required this.step,
   });
@@ -48,6 +50,7 @@ class EcommerceConfiguracaoState extends Equatable {
         formasDePagamentoIds = ecommerce.formasDePagamentoIds,
         aceitaEntregaSemFrete = ecommerce.aceitaEntregaSemFrete,
         toleranciaFrete = ecommerce.toleranciaFrete,
+        ordenacaoPadrao = ecommerce.ordenacaoPadrao,
         erro = null,
         step = step ?? EcommerceConfiguracaoStep.carregado;
 
@@ -64,6 +67,7 @@ class EcommerceConfiguracaoState extends Equatable {
     List<int>? formasDePagamentoIds,
     bool? aceitaEntregaSemFrete,
     double? toleranciaFrete,
+    String? ordenacaoPadrao,
     String? erro,
     EcommerceConfiguracaoStep? step,
   }) {
@@ -80,6 +84,7 @@ class EcommerceConfiguracaoState extends Equatable {
       formasDePagamentoIds: formasDePagamentoIds ?? this.formasDePagamentoIds,
       aceitaEntregaSemFrete: aceitaEntregaSemFrete ?? this.aceitaEntregaSemFrete,
       toleranciaFrete: toleranciaFrete ?? this.toleranciaFrete,
+      ordenacaoPadrao: ordenacaoPadrao ?? this.ordenacaoPadrao,
       erro: erro,
       step: step ?? this.step,
     );
@@ -99,6 +104,7 @@ class EcommerceConfiguracaoState extends Equatable {
         formasDePagamentoIds,
         aceitaEntregaSemFrete,
         toleranciaFrete,
+        ordenacaoPadrao,
         erro,
         step,
       ];

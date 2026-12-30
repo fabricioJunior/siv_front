@@ -29,6 +29,11 @@ class PedidosBloc extends Bloc<PedidosEvent, PedidosState> {
   final ListarItensPedido _listarItensPedido;
   final ContarPedidosPorSituacao _contarPedidosPorSituacao;
 
+  // Os eventos rodam em paralelo: só a resposta da consulta mais recente vale,
+  // senão uma antiga (ex: a sem filtro de origem) sobrescreve a lista.
+  int _versaoLista = 0;
+  int _versaoContagem = 0;
+
   PedidosBloc(
     this._recuperarPedidos,
     this._cancelarPedido,
@@ -88,9 +93,12 @@ class PedidosBloc extends Bloc<PedidosEvent, PedidosState> {
   }
 
   Future<void> _carregarPrimeiraPagina(Emitter<PedidosState> emit) async {
+    final versao = ++_versaoLista;
     try {
-      emit(state.copyWith(step: PedidosStep.carregando, erro: null));
+      emit(state.copyWith(
+          step: PedidosStep.carregando, erro: null, carregandoMais: false));
       final pedidos = await _buscarPagina(1);
+      if (versao != _versaoLista) return;
       emit(
         state.copyWith(
           pedidos: pedidos.itens,
@@ -101,6 +109,7 @@ class PedidosBloc extends Bloc<PedidosEvent, PedidosState> {
         ),
       );
     } catch (e, s) {
+      if (versao != _versaoLista) return;
       emit(state.copyWith(
           step: PedidosStep.falha,
           erro: mensagemDeErroApi(e, 'Falha ao carregar pedidos.')));
@@ -109,6 +118,7 @@ class PedidosBloc extends Bloc<PedidosEvent, PedidosState> {
   }
 
   Future<void> _recuperarContagem(Emitter<PedidosState> emit) async {
+    final versao = ++_versaoContagem;
     try {
       final busca = state.busca.trim();
       final contagem = await _contarPedidosPorSituacao.call(
@@ -117,6 +127,7 @@ class PedidosBloc extends Bloc<PedidosEvent, PedidosState> {
         dataInicial: state.dataInicial,
         dataFinal: state.dataFinal,
       );
+      if (versao != _versaoContagem) return;
       emit(state.copyWith(contagem: contagem));
     } catch (e, s) {
       // Falha na contagem nao pode derrubar a tela -- chips so ficam sem numero atualizado.
@@ -128,15 +139,19 @@ class PedidosBloc extends Bloc<PedidosEvent, PedidosState> {
     PedidosCarregarMais event,
     Emitter<PedidosState> emit,
   ) async {
-    if (!state.temMaisPaginas || state.carregandoMais) {
+    if (!state.temMaisPaginas ||
+        state.carregandoMais ||
+        state.step == PedidosStep.carregando) {
       return;
     }
 
+    final versao = _versaoLista;
     try {
       emit(state.copyWith(carregandoMais: true));
 
       final proximaPagina = state.paginaAtual + 1;
       final pedidos = await _buscarPagina(proximaPagina);
+      if (versao != _versaoLista) return;
 
       emit(
         state.copyWith(
@@ -149,6 +164,7 @@ class PedidosBloc extends Bloc<PedidosEvent, PedidosState> {
     } catch (e, s) {
       // Falha ao carregar mais nao derruba a lista ja exibida -- so para de tentar, usuario
       // pode rolar de novo ou dar refresh (PedidosIniciou) pra tentar do zero.
+      if (versao != _versaoLista) return;
       emit(state.copyWith(carregandoMais: false));
       addError(e, s);
     }

@@ -409,8 +409,8 @@ void main() {
     expect(tentativasVendaCompleta, 1);
 
     await tecla(t, LogicalKeyboardKey.enter);
-    expect(find.text('Ir para pagamento · F9'), findsOneWidget);
-    expect(find.text('Ana'), findsOneWidget, reason: 'mantém o vendedor');
+    expect(find.text('Iniciar venda'), findsOneWidget);
+    expect(find.text('Ir para pagamento · F9'), findsNothing);
     expect(find.text('Produto 789'), findsNothing, reason: 'itens zerados');
   });
 

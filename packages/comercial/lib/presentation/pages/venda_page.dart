@@ -809,8 +809,8 @@ class _VendaPageState extends State<VendaPage> {
       const SizedBox(height: 4),
       Text(
         ehMobile
-            ? 'Selecione vendedor e tabela de preço pra habilitar a leitura.'
-            : 'Selecione o vendedor e a tabela de preço pra habilitar a leitura. Cliente pode ser identificado depois.',
+            ? 'Selecione cliente, vendedor e tabela de preço pra habilitar a leitura.'
+            : 'Selecione o cliente, o vendedor e a tabela de preço pra habilitar a leitura.',
         style: textos.apoio.copyWith(color: cores.textoApoio),
       ),
       SizedBox(height: ehMobile ? 20 : 26),
@@ -826,7 +826,7 @@ class _VendaPageState extends State<VendaPage> {
               borderRadius: BorderRadius.circular(SivDimensoes.raio),
             ),
             child: Text(
-              'Opcional',
+              'Obrigatório',
               style: textos.apoio.copyWith(color: cores.textoApoio),
             ),
           ),

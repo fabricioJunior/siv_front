@@ -325,15 +325,15 @@ class VendaBloc extends Bloc<VendaEvent, VendaState> {
     VendaNovaVendaSolicitada event,
     Emitter<VendaState> emit,
   ) {
+    // Volta à tela inicial sem cliente (nem o "não cadastrado"): o operador
+    // precisa escolher o cliente da próxima venda.
     emit(
       VendaState(
-        step: VendaStep.leitura,
         vendedorSelecionado: state.vendedorSelecionado,
         tabelaDePrecoSelecionada: state.tabelaDePrecoSelecionada,
         exigeClienteNaVenda: state.exigeClienteNaVenda,
       ),
     );
-    add(const VendaClienteNaoCadastradoSolicitado());
   }
 
   FutureOr<void> _onNotaReenviarSolicitada(

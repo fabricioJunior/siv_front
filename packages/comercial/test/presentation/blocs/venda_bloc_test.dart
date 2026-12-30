@@ -170,7 +170,7 @@ void main() {
 
   group('nova venda e nota', () {
     blocTest<VendaBloc, VendaState>(
-      'Nova venda volta à leitura mantendo vendedor e tabela',
+      'Nova venda volta à tela inicial sem cliente, mantendo vendedor e tabela',
       build: criar,
       seed: () => leitura.copyWith(
         step: VendaStep.pagamento,
@@ -180,7 +180,9 @@ void main() {
       ),
       act: (b) => b.add(const VendaNovaVendaSolicitada()),
       verify: (b) {
-        expect(b.state.step, VendaStep.leitura);
+        expect(b.state.step, VendaStep.configuracao);
+        expect(b.state.clienteSelecionado, isNull);
+        expect(b.state.podeIniciarLeitura, isFalse);
         expect(b.state.vendedorSelecionado, vendedor);
         expect(b.state.tabelaDePrecoSelecionada, tabela);
         expect(b.state.descontoRascunho, 0);
